@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<!--
+PROJECT CHECKPOINT — MOBILE PAGE EDITOR
+Approved baseline: 2026-12-26. This file contains the working single-file HTML, CSS and JavaScript plus the project handoff. Preserve this file as the master.
+
+RESUME INSTRUCTIONS FOR ASSISTANT
+When this file is uploaded, read this checkpoint and the entire HTML. Resume from this approved state. Do not redesign or add features without explicit instructions. Work incrementally, editing the same single-file artifact and return the updated file after implementation. Ask for clarification on ambiguous requirements. Do not claim unimplemented behavior works. Preserve the approved layout, icons and interaction logic unless explicitly instructed otherwise. User will supply further specifications one control at a time.
+
+WORKING AGREEMENT
+Follow instructions literally, like a surgeon. No unsolicited design decisions, extra elements, features, assumptions or restructuring. When asked to draw A, draw A, not A followed by a period. Refine only within the requested scope. User explicitly permitted superior alternative icon design in the most recent icon-polishing pass; this is not blanket permission to redesign other parts. The user approved the current baseline as 'Perfectly perfect.'
+
+PROJECT GOAL
+A mobile-first page editor, built as one self-contained HTML artifact with embedded CSS and JavaScript. User supplies structure and behavior progressively, with visual references. Keep one consistent evolving project. The blank mobile page is the starting point for every new page.
+
+ACCOMPLISHED / APPROVED
+1. New-page state: soft-white mobile canvas, circular back button at top left, pink circular confirmation button at top right, large editable Page Title placeholder. No unnecessary content.
+2. Once a title is entered, title wraps and expands; divider and editable body appear. Body has a subtle three-line handle at right. Enter from title focuses body.
+3. Keyboard toolbar is attached directly above the keyboard and only visible while editing. Title editing shows writing, clipboard, and dismiss-keyboard controls only. Body editing additionally shows Aa, vertical ellipsis, horizontal line and plus. Preserve focus when using toolbar.
+4. Approved toolbar order in body: writing icon, Aa, more, horizontal line, plus, clipboard, dismiss keyboard. Top navigation is separate.
+5. Writing icon: tapping inserts a literal / at the body caret and opens a floating command menu. The menu is visually tethered to the slash, not a detached generic modal. Keyboard remains open. Menu positions below or above the caret as space allows, stays within visible viewport and scrolls internally if necessary. Do not let it hide itself or clip its contents. Maintain usable placement when keyboard or viewport changes. Slash/menu association is a key design requirement.
+6. Menu commands, in order: Assistant; List; Indentation; Text Style; Actions; Decorations; Color; Alignment; Font; Remind me; Date & Time; Move to Daily Note; Insert File or Media; Social; Insert Table; Insert Snippet; Insert Separator; Cover Image; Collections; Clear Format; Delete Block. Custom SVG icons, dark rounded floating menu, refined spacing and visual hierarchy. Most entries have submenu chevrons; Assistant has a colored ring. Individual command actions have NOT yet been specified or implemented; do not invent their behavior.
+
+REFERENCE IMAGES
+The original reference sequence showed a blank title page, then a titled page with body and expanded keyboard toolbar, then a dark slash command menu. Menu reference images showed successive scrolled portions of the same command list, not separate unrelated menus. The dark reference is for the command menu appearance; do not automatically convert the approved light page to dark mode. The exact reference images are not embedded in this file; the approved implementation is the visual baseline.
+
+SLASH MENU LINK (requested 2026-12-26)
+The menu must always stay visible on screen, never clip itself or its content, and feel like one object with the "/": it unfolds from the slash and follows it, with no pointer. Matching the user's screenshots: it sits directly under the slash, shows four commands at a time, and stops above the toolbar so the writing icon stays tappable. The icon switches the slash and menu on and off. The menu also closes when the slash is deleted, a command is chosen, the keyboard is dismissed or the user taps outside; typing does not close it.
+COMMAND SEARCH (2026-12-26): "/" is a command, whether typed or added by the icon. Text after it filters the menu. A space leaves it as ordinary text and closes the menu. Choosing a command removes the slash and search text. The page scrolls only when there is not enough room under the slash.
+
+APPEARANCE (2026-12-26)
+The page follows the phone's appearance setting. Dark matches the user's two screenshots (title editing and body editing); light is the previously approved design. Icons unchanged.
+
+TITLE AND HANDLE (2026-12-26)
+Enter in the title moves the cursor to the main section without adding a line. The three-line handle shows only while editing the main section.
+
+AA PANEL (2026-12-26)
+Tapping Aa dismisses the keyboard and shows only a panel docked at the bottom, matching the user's screenshot, with each body line shown as a block (current one highlighted). Tapping outside closes it and returns the keyboard to the same cursor position. Heading, Body, Page and the More... view (Title, Subtitle, Heading, Strong, Body, Caption, Page, Card) style the current block. The body is one block per line: Enter adds a block, Backspace at a block's start joins it upward. A Page block has a thumbnail, "Page Title" and a preview line. Card has no specified appearance. Once the body is showing, a tap on any empty part of the page puts the cursor on that line; each line, including any skipped, is its own block. The three-line handle follows the current line. Other panel controls are not yet specified.
+
+CURRENT IMPLEMENTATION NOTES
+The HTML below is the actual checkpoint source. Text fields are textareas; visualViewport is used for keyboard sizing where supported. The command menu is anchored using a mirrored caret measurement and flips/clamps within the available area. Its entries are visual placeholders awaiting individual specifications. Browser keyboard behavior depends on the host/browser; desktop browsers do not show a native mobile keyboard. Back and confirm currently blur the active field; full navigation and persistence have not been specified. Do not assume full rich-text editing, command execution, or storage exists. Test changes against the existing behavior, particularly focus, keyboard visibility, viewport bounds and title/body toolbar switching.
+
+NEXT STEPS
+Continue with the next user-specified control or command. Define its exact appearance, trigger, menu/submenu, behavior, and dismissal from the user's instructions before implementing. The slash menu entries are a natural next area, but do not select one on the user's behalf. Other toolbar controls (Aa, more, line, plus, clipboard) and navigation require further detailed specifications. Preserve everything already approved. Return one updated HTML file each time. Update this checkpoint comment as work progresses so the latest file can restore the project if conversation history is lost.
+
+-->
+
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<title></title>
+		<style>
+			*{box-sizing:border-box}
+			html,body{margin:0;width:100%;height:100%;background:#f8f8f8;color:#171717;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			body{height:var(--visible-height,100dvh);display:flex;flex-direction:column;overflow:hidden;position:fixed;top:var(--visible-top,0px);left:0;right:0}
+			header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 11px) 16px 0}
+			button{border:0;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+			.round{width:46px;height:46px;border-radius:50%;background:#f6f6f6;color:#171717;box-shadow:0 9px 28px #00000014}
+			.confirm{background:linear-gradient(145deg,#fa3998,#ed167c);color:#fff;box-shadow:0 8px 24px #f3248730,inset 0 0 0 1px #ffffff30}
+			.round:not(.confirm){background:linear-gradient(145deg,#fff,#f0f0f0);box-shadow:0 8px 24px #00000012,inset 0 0 0 1px #ffffffaa}
+			button:active{transform:scale(.94)}
+			button:focus-visible{outline:2px solid #f32487;outline-offset:3px}
+			button{transition:transform .15s ease,box-shadow .15s ease}
+			@media(prefers-reduced-motion:reduce){button{transition:none}}
+			svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+			main{flex:1;min-height:0;padding:62px 20px 0;overflow:auto}
+			#title{display:block;width:100%;resize:none;overflow:hidden;border:0;outline:0;background:transparent;color:#171717;font:700 32px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:0;caret-color:#f32487;border-radius:0}
+			#title::placeholder{color:#d8d8da;opacity:1}
+			footer{display:flex;align-items:center;gap:18px;min-height:49px;padding:0 18px;border-top:1px solid #e9e9e9;color:#414446}
+			footer button{background:transparent;color:inherit;width:30px;height:36px}
+			.spacer{flex:1}
+			#editor[hidden],.expanded[hidden]{display:none!important}
+			#editor{position:relative;margin-top:15px;border-top:1px solid #e9e9e9;min-height:150px}
+			.text{display:block;width:100%;min-height:140px;padding:18px 28px 0 0;outline:none;border:0;background:transparent;resize:none;font:400 18px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#171717;caret-color:#f32487}
+			#handle{position:absolute;right:0;top:22px;color:#d8d8da;background:transparent;width:24px;height:24px;pointer-events:none}
+			footer{gap:8px;justify-content:space-between;flex-shrink:0}
+			footer[hidden]{display:none!important}
+			body.keyboard-open footer{padding-bottom:0}
+			body:not(.keyboard-open) footer{display:none}
+			footer button{flex-shrink:0}
+			#format{font-size:18px;font-weight:500}
+			@media(max-width:350px){footer{gap:3px;padding:0 10px}}
+			#commandMenu{position:fixed;z-index:10;width:min(310px,calc(100vw - 36px));padding:8px;background:#19191b;color:#eee;border:1px solid #49494c;border-radius:17px;box-shadow:0 0 0 3px #ffffff20,0 10px 30px #0004;display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent;touch-action:pan-y}
+			#commandMenu[hidden]{display:none}
+			#commandMenu button{display:flex;align-items:center;gap:13px;width:100%;min-height:42px;padding:0 12px;border-radius:10px;background:transparent;color:#d8d8da;font:400 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:left;flex-shrink:0}
+			#commandMenu button:first-child{background:#29292b}
+			#commandMenu button:hover,#commandMenu button:focus-visible{background:#343438}
+			#commandMenu .symbol{display:grid;place-items:center}
+			#commandMenu .arrow{font-size:0;width:8px;height:8px;border-right:1.5px solid #85858b;border-top:1.5px solid #85858b;transform:rotate(45deg);margin-right:4px}
+			#commandMenu{background:rgba(25,25,27,.98);border:1px solid #55555b;box-shadow:0 0 0 3px #ffffff20,0 12px 32px #0005;scrollbar-gutter:stable}
+			#commandMenu button{min-height:46px;white-space:nowrap}
+			#commandMenu .orb{display:block}
+			#commandMenu .symbol{width:23px;flex-shrink:0;text-align:center;font-size:19px;color:#c8c8ca}
+			#commandMenu .arrow{margin-left:auto;color:#777;font-size:21px}
+			#commandMenu .orb{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff337e,#ff9a38,#a743e8,#398cf4,#ff337e);position:relative}
+			#commandMenu .orb:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#29292b}
+			#commandMenu:not([hidden]){animation:from-slash .18s cubic-bezier(.2,.8,.2,1)}
+			@keyframes from-slash{from{opacity:0;transform:scale(.12)}to{opacity:1;transform:scale(1)}}
+			@media(prefers-reduced-motion:reduce){#commandMenu:not([hidden]){animation:none}}
+			/* Dark appearance, colours sampled from the user's screenshots (2026-12-26). */
+			@media(prefers-color-scheme:dark){
+				html,body{background:#222;color:#fff}
+				.round:not(.confirm){background:#1b1b1b;color:#fff;box-shadow:inset 0 0 0 1px #3b3b3b}
+				.confirm{background:#ea6cb3;box-shadow:none}
+				#title,.text{color:#fff}
+				#title,.text{caret-color:#ea71b8}
+				#title::placeholder{color:#555}
+				#editor{border-top-color:#2e2e2e}
+				#handle{color:#434343}
+				footer{background:#222;border-top-color:#2e2e2e;color:#ececec}
+			}
+			body:not(.body-editing) #handle{display:none}
+			/* Slash menu as in the user's screenshots (2026-12-26). */
+			#commandMenu{padding:6px;background:#191919;border:1px solid #4d4d4d;border-radius:21px;box-shadow:0 0 0 3px #4d4d4d80,0 12px 32px #0006;scroll-snap-type:y mandatory;scroll-padding:6px 0;scrollbar-width:none;scrollbar-gutter:auto}
+			#commandMenu::-webkit-scrollbar{display:none}
+			#commandMenu button{min-height:42px;height:42px;gap:16px;border-radius:12px;color:#d3d3d3;font-size:17px;scroll-snap-align:start}
+			#commandMenu .arrow{font-size:0;color:transparent;border-color:#686868}
+			#commandMenu button[hidden]{display:none}
+			#commandMenu button:first-child{background:transparent}
+			#commandMenu button.active{background:#29292b}
+			#commandMenu.no-match{opacity:0;pointer-events:none}
+			/* Aa panel, measured from the user's screenshot (2026-12-26). */
+			#formatBackdrop{position:fixed;inset:0;z-index:20}
+			#formatSheet{position:fixed;z-index:21;left:50%;bottom:max(13px,env(safe-area-inset-bottom,0px));width:367px;height:208px;margin-left:-183.5px;transform-origin:50% 100%;background:#141414;color:#f4f4f4;border:1px solid #2c2c2c;border-radius:22px;box-shadow:0 10px 36px #0006}
+			#formatBackdrop[hidden],#formatSheet[hidden],#blocks[hidden]{display:none}
+			#formatSheet .grabber{position:absolute;left:164px;top:4px;width:38px;height:4px;border-radius:2px;background:#333}
+			#formatSheet button{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:inherit;border-radius:12px;font:400 17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			#formatSheet .heading{font-weight:700;font-size:18px}
+			#formatSheet .selected{background:#2a1a22;border:1.5px solid #ea6cb3}
+			#formatSheet .rule{position:absolute;left:279px;top:25px;width:1px;height:38px;background:#333}
+			#formatSheet .more{color:#aaa}
+			#formatSheet .tile{background:#272727}
+			#formatSheet button:disabled{color:#5c5c5c;cursor:default}
+			#formatSheet .bar{width:3px;height:25px;border-radius:2px;background:#f4f4f4}
+			#formatSheet .block span{display:grid;place-items:center;width:92px;height:38px;border-radius:9px;background:#3a393b}
+			#formatSheet .wheel{width:39px;height:39px;border-radius:50%;background:conic-gradient(#6d4,#ee4,#f83,#e23,#c2a,#43e,#29d,#6d4);position:relative}
+			#formatSheet .wheel:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#f4f4f4;border:2px solid #141414}
+						body.formatting #editor{min-height:0}
+						/* Blocks and their styles (from the user's screenshots, 2026-12-26). */
+			#blocks{padding-top:18px}
+			#blocks .block{position:relative;display:flex;gap:13px;align-items:center}
+			#blocks .block .col{flex:1;min-width:0}
+			#blocks .block .text{min-height:0;padding:0 28px 0 0;overflow:hidden}
+			#blocks .block .thumb,.block .preview{display:none}
+			#blocks .block[data-type=title] .text{font-size:28px;font-weight:700}
+			#blocks .block[data-type=subtitle] .text{font-size:22px;font-weight:600}
+			#blocks .block[data-type=heading] .text{font-size:21px;font-weight:700}
+			#blocks .block[data-type=strong] .text{font-weight:700}
+			#blocks .block[data-type=caption] .text{font-size:14px;color:#8a8a8e}
+			#blocks .block[data-type=page]{margin:4px 0}
+			#blocks .block[data-type=page] .thumb{display:block;width:46px;height:55px;flex-shrink:0;border-radius:6px;background:#8883;color:#8889}
+			#blocks .block[data-type=page] .text{font-size:21px;line-height:1.35}
+			#blocks .block[data-type=page] .text::placeholder{color:#8a8a8e}
+			#blocks .block[data-type=page] .preview{display:block;color:#8a8a8e;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px}
+			body.formatting #blocks{margin:0 -10px;padding-top:16px;display:flex;flex-direction:column;gap:15px}
+			body.formatting #blocks .block{margin:0;min-height:39px;padding:6px 36px 6px 10px;border-radius:9px;pointer-events:none}
+			body.formatting #blocks .block[data-type=page]{min-height:73px}
+			body.formatting #blocks .block:after{content:"";position:absolute;right:11px;top:50%;margin-top:-10px;width:19px;height:19px;border:1.5px solid #8886;border-radius:50%}
+			body.formatting #blocks .block.current{background:#ea6cb340}
+			body.formatting #blocks .block.current:after{right:13px;margin-top:-7.5px;width:15px;height:15px;border:0;background:#ea6cb3}
+			#formatSheet button[aria-pressed=true][data-type]{background:#2a1a22;border:1.5px solid #ea6cb3}
+			#formatSheet .rule[hidden]{display:none}
+			#moreSheet{position:fixed;z-index:22;left:50%;bottom:calc(max(13px,env(safe-area-inset-bottom,0px)) + 3px);width:377px;height:218px;margin-left:-188.5px;transform-origin:50% 100%;background:#141414;color:#f4f4f4;border:1px solid #2c2c2c;border-radius:22px;box-shadow:0 10px 36px #0006}
+			#moreSheet[hidden]{display:none}
+			#moreSheet .grabber{position:absolute;left:169px;top:6px;width:38px;height:4px;border-radius:2px;background:#333}
+			#moreSheet .line{position:absolute;left:13px;width:351px;height:1px;background:#2c2c2c}
+			#moreSheet button{position:absolute;display:flex;align-items:center;justify-content:center;gap:9px;background:transparent;color:inherit;border:1.5px solid transparent;border-radius:12px;font:400 17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			#moreSheet .title{font-weight:700;font-size:18px}
+			#moreSheet .subtitle{font-weight:600;font-size:18px}
+			#moreSheet .heading{font-weight:600;font-size:18px;color:#ccc}
+			#moreSheet .strong{font-weight:700}
+			#moreSheet .caption{font-size:15px;color:#aaa}
+			#moreSheet .page,#moreSheet .card{background:#333}
+			#moreSheet button[aria-pressed=true]{background:#2a1a22;border-color:#ea6cb3}
+		</style>
+	</head>
+	<body>
+		<header>
+			<button class="round" id="back" aria-label="Back">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="2.15"
+					aria-hidden="true">
+					<path d="M15.5 4.5 8 12l7.5 7.5" />
+				</svg>
+			</button>
+			<button class="round confirm" id="confirm" aria-label="Confirm">
+				<svg
+					width="27"
+					height="27"
+					viewBox="0 0 24 24"
+					stroke-width="2.25"
+					aria-hidden="true">
+					<path d="m3.5 12 6.2 6.2L20.5 5.5" />
+				</svg>
+			</button>
+		</header>
+		<main>
+			<textarea
+				id="title"
+				rows="1"
+				placeholder="Page Title"
+				aria-label="Page Title"
+				autocomplete="off"></textarea>
+			<section id="editor" hidden>
+				<div id="blocks"></div>
+				<template id="blockTemplate"><div class="block"><span class="thumb" aria-hidden="true"><svg width="46" height="55" viewBox="0 0 46 55" stroke-width="1.6"><path d="M4 7h38M4 11h19M4 15h38M4 19h19M4 23h38M4 27h19"/></svg></span><div class="col"><textarea class="text" rows="1" aria-label="Page content"></textarea><div class="preview">Preview of the page will be displayed here</div></div></div></template><span id="handle"
+					><svg
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						stroke-width="1.5">
+						<path d="M3 7h18M3 12h18M3 17h18" /></svg
+				></span>
+			</section>
+		</main>
+		<footer>
+			<button
+				id="write"
+				aria-label="Writing commands"
+				aria-expanded="false">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="1.65"
+					aria-hidden="true">
+					<path
+						d="M11 4.5h7.5A2.5 2.5 0 0 1 21 7v12a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19v-4" />
+					<path d="m3 14.5 7.5-11 2 1.4-7.6 11-2.4 1z" />
+					<path d="M12 10h5m-7 4h7m-7 4h5" opacity=".65" />
+				</svg>
+			</button>
+			<button
+				class="expanded"
+				id="format"
+				aria-label="Text formatting"
+				hidden>
+				Aa
+			</button>
+			<button class="expanded" id="more" aria-label="More" hidden>
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					stroke-width="3">
+					<path d="M12 5h.01M12 12h.01M12 19h.01" />
+				</svg>
+			</button>
+			<button class="expanded" id="line" aria-label="Insert line" hidden>
+				<svg
+					width="34"
+					height="24"
+					viewBox="0 0 34 24"
+					stroke-width="1.4">
+					<path d="M1 12h32" />
+				</svg>
+			</button>
+			<button class="expanded" id="add" aria-label="Add" hidden>
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					stroke-width="2">
+					<path d="M12 4v16M4 12h16" />
+				</svg>
+			</button>
+			<span class="spacer" id="spacer"></span>
+			<button aria-label="Paste" id="paste">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="1.7"
+					aria-hidden="true">
+					<path
+						d="M9 5V3.8A1.8 1.8 0 0 1 10.8 2h7.4A1.8 1.8 0 0 1 20 3.8v12.4a1.8 1.8 0 0 1-1.8 1.8H17" />
+					<path
+						d="M5.8 6.5h6.7l5 5v8.7a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20.2V8.3a1.8 1.8 0 0 1 1.8-1.8Z" />
+					<path d="M12.5 6.5v5h5" />
+				</svg>
+			</button>
+			<button aria-label="Hide keyboard" id="hide">
+				<svg
+					width="28"
+					height="28"
+					viewBox="0 0 24 24"
+					stroke-width="1.65"
+					aria-hidden="true">
+					<path
+						d="M14.5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v6" />
+					<path
+						d="M5.5 8h.5m3 0h.5m3 0h.5m3 0h.5m-11 3.5h.5m3 0h.5m3 0h.5m3 0h.5M6 15h7" />
+					<path d="M19 14v7m-3-3 3 3 3-3" />
+				</svg>
+			</button>
+		</footer>
+		<div id="commandMenu" role="menu" aria-label="Writing commands" hidden>
+			<button role="menuitem" type="button">
+				<span class="symbol orb"></span>Assistant
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" /></svg></span
+				>List<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M11 5h10M11 10h10M11 15h10M11 20h6M3 9l4 3-4 3z" /></svg></span
+				>Indentation<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="m2 18 4-11 4 11M3.5 14h5M12 18l5-14 5 14m-8-5h6" /></svg></span
+				>Text Style<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M8 8V5a3 3 0 1 0-3 3h14a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H5a3 3 0 1 0 3 3z" /></svg></span
+				>Actions<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M4 6h5v5H4zM14 6h6M14 10h6M4 15h16M4 19h16" /></svg></span
+				>Decorations<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="m14 4 6 6-8 8-6-6zM5 13l-3 7 7-3M16 2l6 6" /></svg></span
+				>Color<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="M3 5h18M3 10h12M3 15h18M3 20h12" /></svg></span
+				>Alignment<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="m4 19 8-15 8 15M7 14h10" /></svg></span
+				>Font<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="12" cy="13" r="8" />
+						<path d="M12 8v5l3 2M3 5l4-3m10 0 4 3" /></svg></span
+				>Remind me<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="5" width="18" height="16" rx="2" />
+						<path
+							d="M3 10h18M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2" /></svg></span
+				>Date & Time<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="12" cy="12" r="9" />
+						<rect x="7" y="8" width="10" height="9" rx="1" />
+						<path d="M7 11h10" /></svg></span
+				>Move to Daily Note<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="6" width="16" height="13" rx="2" />
+						<path
+							d="m4 16 5-5 4 4 3-3 3 3M7 3h13a2 2 0 0 1 2 2v10" />
+						<circle cx="8" cy="10" r="1" /></svg></span
+				>Insert File or Media<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="9" cy="8" r="3" />
+						<path
+							d="M2 20v-2a7 7 0 0 1 14 0v2zM16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1h-4" /></svg></span
+				>Social<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<path d="M3 9h18M3 15h18M10 4v16" /></svg></span
+				>Insert Table<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="5" width="18" height="14" rx="3" />
+						<path d="m8 16 4-8 4 8m-6-3h4" /></svg></span
+				>Insert Snippet<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="M5 12h14" /></svg></span
+				>Insert Separator<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<circle cx="8" cy="9" r="1.5" />
+						<path d="m4 18 6-6 4 4 3-3 4 4" /></svg></span
+				>Cover Image<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<path d="M7 9h2m3 0h5M7 14h2m3 0h5" /></svg></span
+				>Collections<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="4" y="4" width="16" height="16" rx="2" />
+						<path d="m9 9 6 6m0-6-6 6" /></svg></span
+				>Clear Format
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" /></svg></span
+				>Delete Block
+			</button>
+		</div>
+		<div id="formatBackdrop" hidden></div>
+		<div id="formatSheet" role="dialog" aria-label="Text formatting" hidden>
+			<span class="grabber"></span>
+			<button type="button" class="heading" data-type="heading" style="left:12px;top:18px;width:99px;height:54px" aria-label="Heading">Heading</button>
+			<button type="button" data-type="body" style="left:114px;top:18px;width:66px;height:54px" aria-label="Body">Body</button>
+			<button type="button" data-type="page" style="left:183px;top:18px;width:95px;height:54px" aria-label="Page"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="1" y="1" width="16" height="18" rx="2.5" fill="#f4f4f4" stroke="none"/><path d="M4 4h10v5H4z" fill="#777" stroke="none"/><path d="M4 12h10M4 15h10" stroke="#999" stroke-width="1.3"/></svg>Page</button>
+			<span class="rule" data-between="heading body" style="left:112px"></span>
+			<span class="rule" data-between="body page" style="left:181px"></span>
+			<span class="rule" data-between="page more" style="left:279px"></span>
+			<button type="button" class="more" style="left:286px;top:18px;width:64px;height:54px" aria-label="More">More…</button>
+			<button type="button" class="tile" style="left:12px;top:80px;width:53px;height:54px" aria-label="To-do"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-7"/></svg></button>
+			<button type="button" class="tile" style="left:69px;top:80px;width:53px;height:54px" aria-label="Toggle"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+			<button type="button" class="tile" style="left:125px;top:80px;width:53px;height:54px" aria-label="Bulleted list"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+			<button type="button" class="tile" style="left:181px;top:80px;width:53px;height:54px" aria-label="Numbered list"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><g fill="currentColor" stroke="none" font-size="7.5" font-weight="700"><text x="1.5" y="8.5">1</text><text x="1.5" y="14.5">2</text><text x="1.5" y="20.5">3</text></g></svg></button>
+			<button type="button" class="tile" style="left:247px;top:80px;width:53px;height:54px" aria-label="Outdent" disabled><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M3 5h13M3 10h13M3 15h13M3 20h8"/><path d="m23 9-4 3 4 3z" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" class="tile" style="left:303px;top:80px;width:53px;height:54px" aria-label="Indent"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M9 5h13M9 10h13M9 15h13M9 20h8"/><path d="m1 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" class="tile" style="left:12px;top:142px;width:108px;height:54px" aria-label="Focus"><span class="bar"></span>Focus</button>
+			<button type="button" class="tile block" style="left:127px;top:142px;width:108px;height:54px" aria-label="Block" aria-pressed="true"><span>Block</span></button>
+			<button type="button" class="" style="left:252px;top:149px;width:40px;height:40px" aria-label="Color"><span class="wheel"></span></button>
+			<button type="button" class="" style="left:308px;top:142px;width:40px;height:54px" aria-label="More options"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="3.4" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+		</div>
+		<div id="moreSheet" role="dialog" aria-label="More styles" hidden>
+			<span class="grabber"></span>
+			<button type="button" class="title" data-type="title" style="left:15px;top:20px;width:110px;height:50px">Title</button>
+			<button type="button" class="subtitle" data-type="subtitle" style="left:133px;top:20px;width:110px;height:50px">Subtitle</button>
+			<button type="button" class="heading" data-type="heading" style="left:252px;top:20px;width:110px;height:50px">Heading</button>
+			<button type="button" class="strong" data-type="strong" style="left:15px;top:87px;width:110px;height:50px">Strong</button>
+			<button type="button" class="body" data-type="body" style="left:133px;top:87px;width:110px;height:50px">Body</button>
+			<button type="button" class="caption" data-type="caption" style="left:252px;top:87px;width:110px;height:50px">Caption</button>
+			<button type="button" class="page" data-type="page" style="left:13px;top:151px;width:114px;height:54px"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="1" y="1" width="16" height="18" rx="2.5" fill="#f4f4f4" stroke="none"/><path d="M4 4h10v5H4z" fill="#777" stroke="none"/><path d="M4 12h10M4 15h10" stroke="#999" stroke-width="1.3"/></svg>Page</button>
+			<button type="button" class="card" data-type="card" style="left:135px;top:156px;width:106px;height:46px"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="1" width="20" height="16" rx="3" fill="#8a8874" stroke="none"/><rect x="6" y="6" width="15" height="11" rx="2" fill="#f4f4f4" stroke="none"/><path d="M9 10h9M9 13h9" stroke="#999" stroke-width="1.2"/></svg>Card</button>
+			<span class="line" style="top:78px"></span><span class="line" style="top:145px"></span>
+		</div>
+		<script>
+			const titleField=document.getElementById('title');
+			const blocks=document.getElementById('blocks');
+// The body is a list of blocks, one per line; bodyField is the one being edited.
+function makeBlock(type,value){
+ const block=document.getElementById('blockTemplate').content.firstElementChild.cloneNode(true);
+ block.querySelector('.text').value=value;setType(block,type);return block;
+}
+function setType(block,type){
+ block.dataset.type=type;
+ block.querySelector('.text').placeholder=type==='page'?'Page Title':'';
+}
+function placeHandle(field){
+ const handle=document.getElementById('handle'),block=field.closest('.block');
+ handle.style.visibility=block.dataset.type==='page'?'hidden':'';
+ handle.style.top=(block.offsetTop+field.offsetTop+field.offsetHeight/2-12)+'px';
+}
+function fitText(field){field.style.height='auto';field.style.height=field.scrollHeight+'px';}
+blocks.appendChild(makeBlock('body',''));
+let bodyField=blocks.querySelector('.text');
+bodyField.id='bodyText';
+const isBody=el=>!!el&&el.classList.contains('text');
+			const editor=document.getElementById('editor');
+			let active=titleField;
+			const toolbar=document.querySelector('footer');
+			const viewport=window.visualViewport;
+			let editing=false;
+			function updateKeyboard(){
+			  const field=document.activeElement;
+			  editing=field===titleField||isBody(field);
+			  document.body.classList.toggle('keyboard-open',editing);
+			  document.body.classList.toggle('body-editing',isBody(field));
+			  document.querySelectorAll('.expanded').forEach(el=>el.hidden=!isBody(field));
+			  document.getElementById('spacer').hidden=isBody(field);
+			  if(isBody(field))placeHandle(field);
+  if(viewport){
+			    document.body.style.setProperty('--visible-height',viewport.height+'px');
+			    document.body.style.setProperty('--visible-top',viewport.offsetTop+'px');
+			  }
+			}
+			[titleField].forEach(el=>{
+			  el.addEventListener('focus',updateKeyboard);
+			  el.addEventListener('blur',()=>requestAnimationFrame(updateKeyboard));
+			});
+			// Keep toolbar controls attached to the keyboard without stealing text focus.
+			toolbar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+			if(viewport){viewport.addEventListener('resize',updateKeyboard);viewport.addEventListener('scroll',updateKeyboard)}
+			window.addEventListener('resize',updateKeyboard);
+			updateKeyboard();
+			function resizeTitle(){titleField.style.height='auto';titleField.style.height=titleField.scrollHeight+'px'}
+			function fitAll(){resizeTitle();blocks.querySelectorAll('.text').forEach(fitText);}
+function sync(){const first=blocks.firstElementChild;const expanded=titleField.value.trim().length>0||blocks.children.length>1||first.dataset.type!=='body'||first.querySelector('.text').value.length>0;editor.hidden=!expanded;fitAll();updateKeyboard();}
+			// Backstop for keyboards whose line break cannot be cancelled: remove it, then move on.
+titleField.addEventListener('input',e=>{if((e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')&&titleField.value.includes('\n')){titleField.value=titleField.value.replace(/\n/g,'');sync();if(titleField.value.trim())bodyField.focus()}});
+titleField.addEventListener('input',sync);
+						titleField.addEventListener('focus',()=>active=titleField);
+editor.addEventListener('focusin',e=>{if(!isBody(e.target))return;if(e.target!==bodyField)closeCommands();bodyField=active=e.target;updateKeyboard();});
+editor.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboard));
+			// Enter in the title never adds a line; it moves the cursor to the main section.
+// Phone keyboards may report Shift with Enter, or send only beforeinput, so both are handled.
+function leaveTitle(e){e.preventDefault();if(titleField.value.trim())bodyField.focus();}
+titleField.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)leaveTitle(e)});
+titleField.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')leaveTitle(e)});
+			document.getElementById('hide').onclick=()=>active.blur();
+			document.getElementById('confirm').onclick=()=>active.blur();
+			document.getElementById('back').onclick=()=>active.blur();
+			document.getElementById('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();active.focus();active.setRangeText(t,active.selectionStart,active.selectionEnd,'end');if(isBody(active))splitLines(active);sync()}catch(e){active.focus()}};
+			const menu=document.getElementById('commandMenu');
+			const write=document.getElementById('write');
+			let slashStart=-1;
+const main=document.querySelector('main');
+const scrollRoom=document.createElement('div');
+			function closeCommands(){menu.hidden=true;scrollRoom.remove();write.setAttribute('aria-expanded','false');slashStart=-1;}
+			function caretRect(field,index){
+			 const r=field.getBoundingClientRect(), style=getComputedStyle(field), mirror=document.createElement('div');
+			 for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','padding','boxSizing','border','wordSpacing','tabSize'])mirror.style[k]=style[k];
+			 Object.assign(mirror.style,{position:'fixed',visibility:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',width:r.width+'px',left:r.left+'px',top:r.top-field.scrollTop+'px'});
+			 mirror.textContent=field.value.slice(0,index);const mark=document.createElement('span');mark.textContent='\u200b';mirror.appendChild(mark);document.body.appendChild(mirror);const rect=mark.getBoundingClientRect();mirror.remove();return rect;
+			}
+			// Sizes measured from the user's screenshots: four 42px commands, directly under the "/".
+const MENU_HEIGHT=182,MENU_WIDTH=291,MENU_GAP=6;
+// The visible box of the "/" itself: the menu grows out of it and stays joined to it.
+function slashRect(){
+ const a=caretRect(bodyField,slashStart),b=caretRect(bodyField,slashStart+1);
+ const width=b.top===a.top&&b.left>a.left?b.left-a.left:8;
+ return {x:a.left+width/2,top:a.top,bottom:a.bottom};
+}
+function visibleArea(){
+ const v=viewport,left=v?v.offsetLeft:0,top=v?v.offsetTop:0;
+ const width=v?v.width:window.innerWidth,height=v?v.height:window.innerHeight;
+ const bar=toolbar.getBoundingClientRect();
+ return {left,right:left+width,top,bottom:bar.height?Math.min(top+height,bar.top):top+height};
+}
+// Scroll the text so the "/" line is in view with enough room beside it for the menu.
+function revealSlash(){
+ let r=slashRect();
+ const field=bodyField.getBoundingClientRect();
+ if(r.bottom>field.bottom)bodyField.scrollTop+=r.bottom-field.bottom;
+ else if(r.top<field.top)bodyField.scrollTop-=field.top-r.top;
+ r=slashRect();
+ const area=visibleArea(),box=main.getBoundingClientRect(),need=MENU_HEIGHT+MENU_GAP+10;
+ const hiddenLine=r.top<box.top||r.bottom>Math.min(box.bottom,area.bottom);
+ const cramped=area.bottom-r.bottom<need;
+ if(hiddenLine||cramped){
+  scrollRoom.style.height=main.clientHeight+'px';
+  main.appendChild(scrollRoom);
+  main.scrollTop+=r.top-box.top-8;
+ }
+}
+function positionCommands(){
+ if(menu.hidden)return;
+ const r=slashRect(),area=visibleArea(),margin=10,gap=MENU_GAP;
+ const below=Math.max(0,area.bottom-r.bottom-gap-margin);
+ const above=Math.max(0,r.top-area.top-gap-margin);
+ const full=Math.min(MENU_HEIGHT,items.filter(i=>!i.hidden).length*42+14);
+ const down=below>=Math.min(full,90)||below>=above;
+ menu.style.maxHeight=Math.min(full,down?below:above)+'px';
+ menu.style.width=Math.min(MENU_WIDTH,area.right-area.left-2*margin)+'px';
+ const w=menu.offsetWidth,h=menu.offsetHeight;
+ const left=Math.max(area.left+margin,Math.min(r.x-8,area.right-w-margin));
+ const top=down?r.bottom+gap:r.top-gap-h;
+ menu.style.left=left+'px';
+ menu.style.top=top+'px';
+ menu.style.transformOrigin=Math.max(0,r.x-left)+'px '+(down?'0px':h+'px');
+ menu.dataset.side=down?'below':'above';
+ // Hide the menu only while the "/" itself is scrolled out of sight.
+ const box=main.getBoundingClientRect();
+ const seen=r.bottom>box.top&&r.top<Math.min(box.bottom,area.bottom);
+ menu.style.visibility=seen?'':'hidden';
+}
+// Whatever follows the "/" searches the commands. Spaces in names are ignored, so "textst" finds Text Style.
+const items=[...menu.querySelectorAll('button')];
+function commandQuery(){return bodyField.value.slice(slashStart+1,bodyField.selectionStart);}
+function filterCommands(){
+ const q=commandQuery().toLowerCase();
+ let first=null;
+ items.forEach(item=>{item.hidden=!item.textContent.replace(/[\s›]/g,'').toLowerCase().includes(q);item.classList.remove('active');if(!item.hidden&&!first)first=item;});
+ if(first)first.classList.add('active');
+ menu.classList.toggle('no-match',!first);
+ menu.scrollTop=0;
+}
+function showCommands(){menu.hidden=false;write.setAttribute('aria-expanded','true');filterCommands();revealSlash();positionCommands();}
+function openCommands(){
+			 if(active!==bodyField){if(editor.hidden)return;bodyField.focus();}
+			 const start=bodyField.selectionStart,end=bodyField.selectionEnd;
+			 bodyField.setRangeText('/',start,end,'end');slashStart=start;sync();showCommands();
+			}
+			// The icon switches: with the menu open it removes the "/" it created, together with the menu.
+function removeSlash(){
+ if(bodyField.value[slashStart]==='/')bodyField.setRangeText('',slashStart,Math.max(bodyField.selectionStart,slashStart+1),'end');
+ closeCommands();sync();
+}
+write.addEventListener('click',()=>{if(!menu.hidden){removeSlash();return;}openCommands();});
+// Choosing a command uses up the "/" and the search text; the commands themselves are not yet specified.
+menu.addEventListener('click',e=>{if(e.target.closest('button'))removeSlash();});
+			menu.addEventListener('mousedown',e=>e.preventDefault());
+						function focusAt(field,pos){field.focus();field.setSelectionRange(pos,pos);}
+// Pasted or uncancelled line breaks become separate blocks.
+function splitLines(field){
+ if(!field.value.includes('\n'))return false;
+ closeCommands();
+ const caret=field.value.slice(0,field.selectionStart).split('\n');
+ const [head,...rest]=field.value.split('\n');field.value=head;
+ let last=field.closest('.block');const made=[field];
+ rest.forEach(line=>{const next=makeBlock('body',line);last.after(next);last=next;made.push(next.querySelector('.text'));});
+ sync();focusAt(made[caret.length-1],caret[caret.length-1].length);return true;
+}
+// Enter starts a new block with the text after the cursor.
+function newBlock(e){
+ e.preventDefault();closeCommands();
+ const rest=bodyField.value.slice(bodyField.selectionEnd);bodyField.value=bodyField.value.slice(0,bodyField.selectionStart);
+ const next=makeBlock('body',rest);bodyField.closest('.block').after(next);sync();focusAt(next.querySelector('.text'),0);
+}
+// Backspace at the start of a block joins it to the one above.
+function joinUp(e){
+ if(bodyField.selectionStart!==0||bodyField.selectionEnd!==0)return;
+ const block=bodyField.closest('.block'),above=block.previousElementSibling;
+ if(!above){if(block.dataset.type!=='body'){e.preventDefault();setType(block,'body');sync();}return;}
+ e.preventDefault();closeCommands();
+ const field=above.querySelector('.text'),pos=field.value.length;field.value+=bodyField.value;
+ focusAt(field,pos);block.remove();sync();
+}
+editor.addEventListener('keydown',e=>{
+ if(!isBody(e.target)||e.isComposing)return;
+ if(e.key==='Escape')closeCommands();
+ else if(e.key==='Enter')newBlock(e);
+ else if(e.key==='Backspace')joinUp(e);
+});
+editor.addEventListener('beforeinput',e=>{if(isBody(e.target)&&(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'))newBlock(e);});
+// A typed "/" at the start of a line or after a space is a command, the same as the icon's.
+// While open, typing searches. A space means the "/" was only text; deleting it closes the menu.
+editor.addEventListener('input',e=>{
+ if(!isBody(e.target))return;
+ bodyField=e.target;
+ if(splitLines(bodyField))return;
+ sync();
+ const caret=bodyField.selectionStart;
+ if(menu.hidden){
+  if(e.inputType==='insertText'&&e.data&&e.data.endsWith('/')&&(caret===1||/\s/.test(bodyField.value[caret-2]))){slashStart=caret-1;showCommands();}
+  return;
+ }
+ if(bodyField.value[slashStart]!=='/'||caret<=slashStart||/\s/.test(commandQuery())){closeCommands();return;}
+ filterCommands();positionCommands();
+});
+// A tap outside closes the menu without closing the keyboard.
+let keepKeyboard=false;
+document.addEventListener('pointerdown',e=>{keepKeyboard=false;if(!menu.hidden&&!menu.contains(e.target)&&!write.contains(e.target)){keepKeyboard=e.target!==titleField&&!isBody(e.target);closeCommands();}});
+document.addEventListener('mousedown',e=>{if(keepKeyboard)e.preventDefault();keepKeyboard=false;});
+			editor.addEventListener('focusout',()=>{setTimeout(()=>{if(document.activeElement!==bodyField&&!menu.contains(document.activeElement))closeCommands()},0)});
+			function refit(){if(!menu.hidden){revealSlash();positionCommands();}}
+window.addEventListener('resize',refit);
+if(viewport){viewport.addEventListener('resize',refit);viewport.addEventListener('scroll',positionCommands);}
+			document.querySelector('main').addEventListener('scroll',positionCommands,{passive:true});
+			window.addEventListener('resize',fitAll);sync();
+// The whole page is free: a tap on empty space puts the cursor on that line, as its own block.
+let menuWasOpen=false;
+document.addEventListener('pointerdown',()=>menuWasOpen=!menu.hidden,true);
+main.addEventListener('mousedown',e=>{if(!e.target.closest('textarea'))e.preventDefault();});
+main.addEventListener('click',e=>{
+ if(menuWasOpen||editor.hidden||e.target.closest('textarea')||e.clientY<editor.getBoundingClientRect().top)return;
+ let block=[...blocks.children].find(b=>e.clientY<b.getBoundingClientRect().bottom);
+ if(!block){
+  const last=blocks.lastElementChild;
+  const line=parseFloat(getComputedStyle(blocks.querySelector('.text')).lineHeight)||27;
+  const count=Math.floor((e.clientY-last.getBoundingClientRect().bottom)/27)+1;
+  for(let i=0;i<count;i++){block=makeBlock('body','');blocks.appendChild(block);}
+  sync();
+ }
+ const field=block.querySelector('.text');
+ focusAt(field,field.value.length);updateKeyboard();
+});
+// When the keyboard arrives, keep the line being edited above it.
+function keepLineInView(){if(isBody(document.activeElement))document.activeElement.closest('.block').scrollIntoView({block:'nearest'});}
+window.addEventListener('resize',keepLineInView);
+if(viewport)viewport.addEventListener('resize',keepLineInView);
+
+// Aa: the keyboard goes away and only the bottom panel shows. A tap outside brings the
+// keyboard back to the same place. The panel's styles apply to the current block.
+const sheet=document.getElementById('formatSheet'),moreSheet=document.getElementById('moreSheet'),backdrop=document.getElementById('formatBackdrop');
+const typeButtons=[...sheet.querySelectorAll('[data-type]'),...moreSheet.querySelectorAll('[data-type]')];
+let saved=null;
+function fitSheet(){
+ sheet.style.transform='scale('+Math.min(1,(window.innerWidth-26)/367)+')';
+ moreSheet.style.transform='scale('+Math.min(1,(window.innerWidth-16)/377)+')';
+}
+function showType(){
+ const type=bodyField.closest('.block').dataset.type;
+ typeButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===type));
+ sheet.querySelectorAll('.rule').forEach(r=>r.hidden=r.dataset.between.split(' ').includes(type));
+}
+function openFormat(){
+ closeCommands();
+ saved={start:bodyField.selectionStart,end:bodyField.selectionEnd,page:main.scrollTop};
+ document.body.classList.add('formatting');bodyField.closest('.block').classList.add('current');
+ bodyField.blur();sheet.hidden=backdrop.hidden=false;fitAll();fitSheet();showType();
+ bodyField.closest('.block').scrollIntoView({block:'nearest'});
+}
+function closeFormat(){
+ sheet.hidden=moreSheet.hidden=backdrop.hidden=true;document.body.classList.remove('formatting');
+ bodyField.closest('.block').classList.remove('current');fitAll();
+ // Focus inside the tap itself, which phones require before showing the keyboard.
+ bodyField.focus({preventScroll:true});bodyField.setSelectionRange(saved.start,saved.end);main.scrollTop=saved.page;
+}
+typeButtons.forEach(b=>b.addEventListener('click',()=>{setType(bodyField.closest('.block'),b.dataset.type);sync();fitAll();showType();}));
+sheet.querySelector('.more').addEventListener('click',()=>{moreSheet.hidden=false;});
+document.getElementById('format').addEventListener('click',openFormat);
+backdrop.addEventListener('click',closeFormat);
+window.addEventListener('resize',fitSheet);
+		</script>
+	</body>
+</html>

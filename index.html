@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<!--
+PROJECT CHECKPOINT — MOBILE PAGE EDITOR
+Approved baseline: 2026-12-26. This file contains the working single-file HTML, CSS and JavaScript plus the project handoff. Preserve this file as the master.
+
+RESUME INSTRUCTIONS FOR ASSISTANT
+When this file is uploaded, read this checkpoint and the entire HTML. Resume from this approved state. Do not redesign or add features without explicit instructions. Work incrementally, editing the same single-file artifact and return the updated file after implementation. Ask for clarification on ambiguous requirements. Do not claim unimplemented behavior works. Preserve the approved layout, icons and interaction logic unless explicitly instructed otherwise. User will supply further specifications one control at a time.
+
+WORKING AGREEMENT
+Follow instructions literally, like a surgeon. No unsolicited design decisions, extra elements, features, assumptions or restructuring. When asked to draw A, draw A, not A followed by a period. Refine only within the requested scope. User explicitly permitted superior alternative icon design in the most recent icon-polishing pass; this is not blanket permission to redesign other parts. The user approved the current baseline as 'Perfectly perfect.'
+
+PROJECT GOAL
+A mobile-first page editor, built as one self-contained HTML artifact with embedded CSS and JavaScript. User supplies structure and behavior progressively, with visual references. Keep one consistent evolving project. The blank mobile page is the starting point for every new page.
+
+ACCOMPLISHED / APPROVED
+1. New-page state: soft-white mobile canvas, circular back button at top left, pink circular confirmation button at top right, large editable Page Title placeholder. No unnecessary content.
+2. Once a title is entered, title wraps and expands; divider and editable body appear. Body has a subtle three-line handle at right. Enter from title focuses body.
+3. Keyboard toolbar is attached directly above the keyboard and only visible while editing. Title editing shows writing, clipboard, and dismiss-keyboard controls only. Body editing additionally shows Aa, vertical ellipsis, horizontal line and plus. Preserve focus when using toolbar.
+4. Approved toolbar order in body: writing icon, Aa, more, horizontal line, plus, clipboard, dismiss keyboard. Top navigation is separate.
+5. Writing icon: tapping inserts a literal / at the body caret and opens a floating command menu. The menu is visually tethered to the slash, not a detached generic modal. Keyboard remains open. Menu positions below or above the caret as space allows, stays within visible viewport and scrolls internally if necessary. Do not let it hide itself or clip its contents. Maintain usable placement when keyboard or viewport changes. Slash/menu association is a key design requirement.
+6. Menu commands, in order: Assistant; List; Indentation; Text Style; Actions; Decorations; Color; Alignment; Font; Remind me; Date & Time; Move to Daily Note; Insert File or Media; Social; Insert Table; Insert Snippet; Insert Separator; Cover Image; Collections; Clear Format; Delete Block. Custom SVG icons, dark rounded floating menu, refined spacing and visual hierarchy. Most entries have submenu chevrons; Assistant has a colored ring. Individual command actions have NOT yet been specified or implemented; do not invent their behavior.
+
+REFERENCE IMAGES
+The original reference sequence showed a blank title page, then a titled page with body and expanded keyboard toolbar, then a dark slash command menu. Menu reference images showed successive scrolled portions of the same command list, not separate unrelated menus. The dark reference is for the command menu appearance; do not automatically convert the approved light page to dark mode. The exact reference images are not embedded in this file; the approved implementation is the visual baseline.
+
+SLASH MENU LINK (requested 2026-12-26)
+The menu must always stay visible on screen, never clip itself or its content, and feel like one object with the "/": it unfolds from the slash and follows it, with no pointer. Matching the user's screenshots: it sits directly under the slash, shows four commands at a time, and stops above the toolbar so the writing icon stays tappable. The icon switches the slash and menu on and off. The menu also closes when the slash is deleted, a command is chosen, the keyboard is dismissed or the user taps outside; typing does not close it.
+COMMAND SEARCH (2026-12-26): "/" is a command, whether typed or added by the icon. Text after it filters the menu. A space leaves it as ordinary text and closes the menu. Choosing a command removes the slash and search text. The page scrolls only when there is not enough room under the slash.
+
+APPEARANCE (2026-12-26)
+The page follows the phone's appearance setting. Dark matches the user's two screenshots (title editing and body editing); light is the previously approved design. Icons unchanged.
+
+TITLE AND HANDLE (2026-12-26)
+Enter in the title moves the cursor to the main section without adding a line. The three-line handle shows only while editing the main section.
+
+NO-TITLE & AUTO-TITLE (2026-12-26)
+The main section is always open and usable without requiring a title. When no title is written by the user, the page context is sent to /api/title to generate an accurate, fitting title automatically without overwriting user-written titles.
+
+AA PANEL (2026-12-26)
+Tapping Aa dismisses the keyboard and shows only a panel docked at the bottom, matching the user's screenshot, with each body line shown as a block (current one highlighted). Tapping outside anywhere on the main screen closes it and returns the keyboard to the same cursor position. Dragging the top grabber up does nothing (the sheet stays docked). Dragging the top grabber down on a sub-section (such as More...) returns to the original Aa panel without closing it; dragging down on the original Aa panel dismisses it and resumes the keyboard flow. Heading, Body, Page and the More... view (Title, Subtitle, Heading, Strong, Body, Caption, Page, Card) style the current block. The body is one block per line: Enter adds a block, Backspace at a block's start joins it upward. A Page block has a thumbnail, "Page Title" and a preview line. Card has no specified appearance. Once the body is showing, a tap on any empty part of the page puts the cursor on that line; each line, including any skipped, is its own block. The three-line handle follows the current line. Other panel controls are not yet specified.
+
+CURRENT IMPLEMENTATION NOTES
+The HTML below is the actual checkpoint source. Text fields are textareas; visualViewport is used for keyboard sizing where supported. On coarse-pointer touch devices, the keyboard toolbar, three-line handle, and open slash menu are tied strictly to soft-keyboard visibility (a visualViewport height drop > 120px) so no toolbar shows when the keyboard is not active; dismissing the Aa panel or its More... view by touch grabber drag runs inside touchend (with a short fallback) so iOS Safari can reopen the soft keyboard. The command menu is anchored using a mirrored caret measurement and flips/clamps within the available area. Its entries are visual placeholders awaiting individual specifications. Browser keyboard behavior depends on the host/browser; desktop browsers do not show a native mobile keyboard. Back and confirm currently blur the active field; full navigation and persistence have not been specified. Do not assume full rich-text editing, command execution, or storage exists. Test changes against the existing behavior, particularly focus, keyboard visibility, viewport bounds and title/body toolbar switching.
+
+BLOCK HANDLE (2026-12-26)
+The three-line handle on the right selects the block when tapped and drags the block up or down to reorder when dragged. In selection mode (matching IMG_3477 for 1 selected block and IMG_3481 for multiple selected blocks), the keyboard is dismissed, every block (including empty blocks between content or an empty block created by Enter) shows as a selectable row with a radio circle on the right (selected blocks highlighted pink with a filled dot), and tapping any block or dot toggles its selection; unselecting the last selected block or tapping outside the blocks (below the last block or above the first block) dismisses selection mode without opening the keyboard. The dark action bar docked at the bottom shows Style, + Content, Remind, Actions, Delete (single) or Style, Group, Actions, Assistant, Delete (multiple) — drawn only, actions not yet specified. Holding a block lifts it as a rounded floating card with subtle shadow (matching IMG_3487) without showing the drop line yet; dragging vertically physically moves the floating card with the pointer (matching IMG_3488) and shows a glowing pink horizontal drop line where the block will be placed. Tapping and holding on any block (380ms) never opens the keyboard: it selects that block if released without dragging, or moves/reorders it if dragged (without opening selection mode). Only a quick tap opens the keyboard on a block. The keyboard toolbar shows only while the keyboard is active.
+
+BLOCK SPACING (2026-12-26)
+Measured from IMG_3480 (1125px / 3x = 375px wide): normal-mode #blocks has 20px top padding, 25px gap between consecutive blocks (52px top-to-top pitch for 27px single-line body blocks), and extra margin on page blocks (4px top, 8px bottom) matching the measured gap above and below the Page block.
+
+PAGE BLOCK SUBPAGE (2026-12-26)
+Matching IMG_3482, IMG_3483, IMG_3484, image_9ad08861.png, and image_474f0b38.png: when the keyboard is not active, tapping anywhere on a Page block opens it as a subpage within the editor with the breadcrumb header beside the back button (title above, muted folder icon + "Unsorted" › parent title(s) with right-edge fade masks); pressing Back saves the subpage title and blocks and returns to the parent page. When the keyboard is active, tapping the Page block's title or preview focuses its title field for editing without opening the subpage; only tapping the left thumbnail (.thumb) area opens the subpage.
+
+INLINE SUBPAGE TOOLBAR BUTTON (2026-12-26)
+Matching IMG_3489–IMG_3494: while editing an empty body block, the keyboard toolbar displays writing, Aa, more, horizontal line, plus, clipboard, and hide keyboard. Once typing begins in a body block (non-empty), horizontal line and plus recall and a centered pink circle forward button appears in the toolbar. Tapping that icon keeps the block's existing style (without converting it into a Page widget card), opens a nested subpage using the block's text as its title (unlimited nesting), and on return shows a single-line muted preview of the subpage content directly beneath the block when present. When the keyboard is dismissed, tapping an inline subpage block opens its subpage; while editing, tapping its text edits inline and tapping the toolbar forward button enters the subpage. Tapping the vertical three-dot button (#more) after Aa immediately closes the keyboard and toggles global selection mode with the focused block selected (or the first block by default).
+
+DIVIDERS AND PAGE BREAKS (2026-12-26)
+Tapping the horizontal line button (#line) in the toolbar toggles a floating 5-option picker directly above the toolbar while keeping the keyboard open: three dots, dotted line, centered page break, thin solid line, and thick solid line. The four line options insert horizontal dividers and stay cursor-linked (focusable transparent overlay with hidden handle; typing continues below, Enter adds a line below, Backspace deletes, #line swaps divider style in place). The middle page break option inserts a page break that switches the canvas to a grey backdrop (#2d2d2d dark / #ededf0 light) with rounded section cards (#222 dark with #3c3c3c border / #fff light with #dcdce1 border). Card 1 wraps the page title (alone with no hairline rule when blocks[0] is a page break, or together with the subtle hairline and pre-break blocks otherwise), and subsequent sections sit in their own rounded cards. In selection mode with page breaks, all cards remain visible on the grey backdrop while page-break gaps display aligned right-side radio circles (glowing pink dot when selected, without any text label). Backspace at the start of a block directly below a divider or page break removes it and merges sections cleanly.
+
+PLUS INSERT PANEL (2026-12-26)
+Tapping + (#add) toggles a Notion-style insert panel (#addPanel) docked at the bottom at the exact width and height of the full keyboard (--kb-h, measured from visualViewport when soft keyboard is open or 336px default). Opening the panel dismisses the soft keyboard while keeping the body keyboard toolbar (#format, #more, #line, #add active, #paste, #hide) anchored directly above the uncovered drawer; tapping + again (or tapping a block tile) closes the panel and refocuses the editor so the keyboard slides back up over it. The scrollable 2-column grid displays Basic blocks, Media, Database, Advanced blocks, and Embeds matching IMG_3524-IMG_3531.
+
+NEXT STEPS
+Continue with the next user-specified control or command. Define its exact appearance, trigger, menu/submenu, behavior, and dismissal from the user's instructions before implementing. The slash menu entries are a natural next area, but do not select one on the user's behalf. Other toolbar controls (Aa, more, line, plus, clipboard), the block action bar buttons (Style, + Content, Remind, Actions, Delete), and navigation require further detailed specifications. Preserve everything already approved. Return one updated HTML file each time. Update this checkpoint comment as work progresses so the latest file can restore the project if conversation history is lost.
+
+-->
+
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="color-scheme" content="light dark" />
+		<title></title>
+		<style>
+			*{box-sizing:border-box}
+			html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;background:#f8f8f8;color:#171717;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			html.has-pagebreaks,body.has-pagebreaks{background:#ededf0}
+			body{height:var(--visible-height,100dvh);display:flex;flex-direction:column;overflow:hidden;position:fixed;top:var(--visible-top,0px);bottom:auto;left:0;right:0}
+			header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 11px) 16px 0;touch-action:none}
+			#subpageCrumb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;margin:0 14px 0 17px}
+			#subpageCrumb[hidden]{display:none}
+			#subpageCrumb .crumb-title{font-size:16px;font-weight:600;line-height:1.2;color:#171717;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+			#subpageCrumb .crumb-path{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:400;line-height:1.2;color:#7b7b7b;white-space:nowrap;overflow:hidden}
+			#subpageCrumb .crumb-folder{flex-shrink:0;width:15px;height:13px;color:inherit}
+			#subpageCrumb .crumb-sep{flex-shrink:0;width:7px;height:11px;color:inherit}
+			#subpageCrumb .crumb-root{display:flex;align-items:center;gap:6px;flex-shrink:0;min-width:0}
+			#subpageCrumb .crumb-root span{display:block;max-width:52px;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(to right,#000 72%,transparent);mask-image:linear-gradient(to right,#000 72%,transparent)}
+			#subpageCrumb .crumb-seg{min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(to right,#000 72%,transparent);mask-image:linear-gradient(to right,#000 72%,transparent)}
+			#subpageCrumb .crumb-seg:last-child{flex:1}
+			button{border:0;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+			.round{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#f6f6f6;color:#171717;box-shadow:0 9px 28px #00000014}
+			.confirm{background:linear-gradient(145deg,#fa3998,#ed167c);color:#fff;box-shadow:0 8px 24px #f3248730,inset 0 0 0 1px #ffffff30}
+			.round:not(.confirm){background:linear-gradient(145deg,#fff,#f0f0f0);box-shadow:0 8px 24px #00000012,inset 0 0 0 1px #ffffffaa}
+			button:active{transform:scale(.94)}
+			button:focus-visible{outline:2px solid #f32487;outline-offset:3px}
+			button{transition:transform .15s ease,box-shadow .15s ease}
+			@media(prefers-reduced-motion:reduce){button{transition:none}}
+			svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+			main{flex:1;min-height:0;padding:62px 20px 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+			body.has-pagebreaks main{padding-top:34px}
+			#pageSurface{position:relative}
+			body.has-pagebreaks #pageSurface{padding:24px 12px 28px}
+			#title{position:relative;z-index:1;display:block;width:100%;resize:none;overflow:hidden;border:0;outline:0;background:transparent;color:#171717;font:700 32px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:0;caret-color:#f32487;border-radius:0}
+			#title::placeholder{color:#d8d8da;opacity:1}
+			footer{display:flex;align-items:center;gap:18px;min-height:49px;padding:0 18px;border-top:1px solid #e9e9e9;color:#414446}
+			footer button{background:transparent;color:inherit;min-width:36px;width:36px;height:42px}
+			.spacer{flex:1}
+			#editor[hidden],.expanded[hidden],#enterSubpage[hidden],#addSlot[hidden]{display:none!important}
+			#editor{position:relative;margin-top:15px;border-top:1px solid #e9e9e9;min-height:150px}
+			.text{display:block;width:100%;min-height:140px;padding:18px 28px 0 0;outline:none;border:0;background:transparent;resize:none;font:400 18px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#171717;caret-color:#f32487}
+			#handle{position:absolute;right:0;top:22px;z-index:3;color:#d8d8da;background:transparent;width:24px;height:24px;display:grid;place-items:center;cursor:grab;touch-action:none}
+			footer{position:relative;z-index:16;gap:6px;justify-content:space-between;flex-shrink:0;touch-action:none}
+			footer[hidden]{display:none!important}
+			body.keyboard-open footer,body.adding footer{padding-bottom:0}
+			body:not(.keyboard-open):not(.adding) footer{display:none}
+			footer button{flex-shrink:0}
+			#add{border-radius:10px}
+			body.adding #add{background:#e7e7ea;color:#171717}
+			#enterSubpage{color:#f32487}
+			#addSlot{width:36px;height:42px;flex-shrink:0;pointer-events:none}
+			#format{font-size:18px;font-weight:500}
+			@media(max-width:350px){footer{gap:2px;padding:0 10px}footer button,#addSlot{min-width:32px;width:32px}}
+			#commandMenu{position:fixed;z-index:10;width:min(310px,calc(100vw - 36px));padding:8px;background:#19191b;color:#eee;border:1px solid #49494c;border-radius:17px;box-shadow:0 0 0 3px #ffffff20,0 10px 30px #0004;display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent;touch-action:pan-y}
+			#commandMenu[hidden]{display:none}
+			#commandMenu button{display:flex;align-items:center;gap:13px;width:100%;min-height:42px;padding:0 12px;border-radius:10px;background:transparent;color:#d8d8da;font:400 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:left;flex-shrink:0}
+			#commandMenu button:first-child{background:#29292b}
+			#commandMenu button:hover,#commandMenu button:focus-visible{background:#343438}
+			#commandMenu .symbol{display:grid;place-items:center}
+			#commandMenu .arrow{font-size:0;width:8px;height:8px;border-right:1.5px solid #85858b;border-top:1.5px solid #85858b;transform:rotate(45deg);margin-right:4px}
+			#commandMenu{background:rgba(25,25,27,.98);border:1px solid #55555b;box-shadow:0 0 0 3px #ffffff20,0 12px 32px #0005;scrollbar-gutter:stable}
+			#commandMenu button{min-height:46px;white-space:nowrap}
+			#commandMenu .orb{display:block}
+			#commandMenu .symbol{width:23px;flex-shrink:0;text-align:center;font-size:19px;color:#c8c8ca}
+			#commandMenu .arrow{margin-left:auto;color:#777;font-size:21px}
+			#commandMenu .orb{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ff337e,#ff9a38,#a743e8,#398cf4,#ff337e);position:relative}
+			#commandMenu .orb:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#29292b}
+			#commandMenu:not([hidden]){animation:from-slash .18s cubic-bezier(.2,.8,.2,1)}
+			@keyframes from-slash{from{opacity:0;transform:scale(.12)}to{opacity:1;transform:scale(1)}}
+			@media(prefers-reduced-motion:reduce){#commandMenu:not([hidden]){animation:none}}
+			/* Dark appearance, colours sampled from the user's screenshots (2026-12-26). */
+			@media(prefers-color-scheme:dark){
+				html,body{background:#222;color:#fff}
+				html.has-pagebreaks,body.has-pagebreaks{background:#2d2d2d}
+				.round:not(.confirm){background:#1b1b1b;color:#fff;box-shadow:inset 0 0 0 1px #3b3b3b}
+				.confirm{background:#ea6cb3;box-shadow:none}
+				#title,.text{color:#fff}
+				#subpageCrumb .crumb-title{color:#eaeaea}
+				#subpageCrumb .crumb-path{color:#7b7b7b}
+				#title,.text{caret-color:#ea71b8}
+				#title::placeholder{color:#555}
+				#editor{border-top-color:#2e2e2e}
+				#handle{color:#434343}
+				footer{background:#222;border-top-color:#2e2e2e;color:#ececec}
+				body.adding #add{background:#343436;color:#fff}
+				#enterSubpage{color:#ea6cb3}
+			}
+			body:not(.body-editing) #handle{display:none}
+			/* Slash menu as in the user's screenshots (2026-12-26). */
+			#commandMenu{padding:6px;background:#191919;border:1px solid #4d4d4d;border-radius:21px;box-shadow:0 0 0 3px #4d4d4d80,0 12px 32px #0006;scroll-snap-type:y mandatory;scroll-padding:6px 0;scrollbar-width:none;scrollbar-gutter:auto}
+			#commandMenu::-webkit-scrollbar{display:none}
+			#commandMenu button{min-height:42px;height:42px;gap:16px;border-radius:12px;color:#d3d3d3;font-size:17px;scroll-snap-align:start}
+			#commandMenu .arrow{font-size:0;color:transparent;border-color:#686868}
+			#commandMenu button[hidden]{display:none}
+			#commandMenu button:first-child{background:transparent}
+			#commandMenu button.active{background:#29292b}
+			#commandMenu.no-match{opacity:0;pointer-events:none}
+			/* Aa panel, measured from the user's screenshot (2026-12-26). */
+			#formatBackdrop{position:fixed;inset:0;z-index:20}
+			#formatSheet{position:fixed;z-index:21;left:50%;bottom:max(13px,env(safe-area-inset-bottom,0px));width:367px;height:208px;margin-left:-183.5px;transform-origin:50% 100%;background:#141414;color:#f4f4f4;border:1px solid #2c2c2c;border-radius:22px;box-shadow:0 10px 36px #0006}
+			#formatBackdrop[hidden],#formatSheet[hidden],#blocks[hidden]{display:none}
+			#formatSheet .grabber{position:absolute;left:164px;top:4px;width:38px;height:4px;border-radius:2px;background:#333;cursor:grab;touch-action:none}
+			#formatSheet .grabber::before,#moreSheet .grabber::before{content:"";position:absolute;left:-24px;right:-24px;top:-10px;bottom:-8px}
+			#formatSheet .grabber:active,#moreSheet .grabber:active{cursor:grabbing}
+			#formatSheet button{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:inherit;border-radius:12px;font:400 17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			#formatSheet .heading{font-weight:700;font-size:18px}
+			#formatSheet .selected{background:#2a1a22;border:1.5px solid #ea6cb3}
+			#formatSheet .rule{position:absolute;left:279px;top:25px;width:1px;height:38px;background:#333}
+			#formatSheet .more{color:#aaa}
+			#formatSheet .tile{background:#272727}
+			#formatSheet button:disabled{color:#5c5c5c;cursor:default}
+			#formatSheet .bar{width:3px;height:25px;border-radius:2px;background:#f4f4f4}
+			#formatSheet .block span{display:grid;place-items:center;width:92px;height:38px;border-radius:9px;background:#3a393b}
+			#formatSheet .wheel{width:39px;height:39px;border-radius:50%;background:conic-gradient(#6d4,#ee4,#f83,#e23,#c2a,#43e,#29d,#6d4);position:relative}
+			#formatSheet .wheel:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#f4f4f4;border:2px solid #141414}
+						body.formatting #editor,body.selecting #editor{min-height:0}
+						/* Blocks and their styles (from the user's screenshots, 2026-12-26). */
+			#blocks{padding-top:20px;display:flex;flex-direction:column;gap:25px}
+			#editor.has-pagebreaks #blocks{gap:27px}
+			#blocks .block{position:relative;display:flex;gap:13px;align-items:center}
+			#blocks .block .col{flex:1;min-width:0}
+			#blocks .block .text{min-height:0;padding:0 28px 0 0;overflow:hidden}
+			#blocks .block .thumb,.block .preview{display:none}
+			#blocks .block[data-type=title] .text{font-size:28px;font-weight:700}
+			#blocks .block[data-type=subtitle] .text{font-size:22px;font-weight:600}
+			#blocks .block[data-type=heading] .text{font-size:21px;font-weight:700}
+			#blocks .block[data-type=strong] .text{font-weight:700}
+			#blocks .block[data-type=caption] .text{font-size:14px;color:#8a8a8e}
+			#blocks .block[data-type=page]{margin:4px 0 8px}
+			#blocks .block[data-type=page] .thumb{display:block;position:relative;width:46px;height:55px;flex-shrink:0;border-radius:6px;background:#8883;color:#8889;cursor:pointer}
+			#blocks .block[data-type=page] .thumb::before{content:"";position:absolute;left:-6px;right:-4px;top:-12px;bottom:-12px}
+			#blocks .block[data-type=page] .text{font-size:21px;line-height:1.35}
+			#blocks .block[data-type=page] .text::placeholder{color:#8a8a8e}
+			#blocks .block[data-type=page] .preview{display:block;color:#8a8a8e;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px}
+			#blocks .block.has-subpage:not([data-type=page]) .preview{display:block;color:#8a8a8e;font-size:15.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:28px;margin-top:2px}
+			#blocks .block.has-subpage:not([data-type=page]) .preview:empty{display:none}
+			.divider-view,.pagebreak-label{display:none}
+			#blocks .block[data-type=divider],#blocks .block[data-type=pagebreak]{gap:0}
+			#blocks .block[data-type=pagebreak] .col{display:none}
+			#blocks .block[data-type=divider]{position:relative;min-height:24px;padding:6px 0}
+			#blocks .block[data-type=divider] .col{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+			#blocks .block[data-type=divider] .col .preview{display:none}
+			#blocks .block[data-type=divider] .col .text{width:100%;height:100%;min-height:0;padding:0;opacity:0;caret-color:transparent;overflow:hidden}
+			#blocks .block[data-type=divider] .divider-view{display:flex;align-items:center;justify-content:center;width:100%;height:12px;pointer-events:none}
+			#blocks .block[data-type=divider][data-divider=dots] .divider-view{gap:16px}
+			#blocks .block[data-type=divider][data-divider=dots] .divider-view i{display:block;width:4px;height:4px;border-radius:50%;background:#9a9aa0}
+			#blocks .block[data-type=divider][data-divider=dotted] .divider-view{height:0;border-top:2px dotted #c7c7cc}
+			#blocks .block[data-type=divider][data-divider=thin] .divider-view{height:1px;background:#d8d8dc}
+			#blocks .block[data-type=divider][data-divider=thick] .divider-view{height:2px;background:#2c2c2e}
+			#blocks .block[data-type=pagebreak]{height:24px;min-height:0}
+			body:not(.has-pagebreaks).formatting #blocks .block[data-type=divider],body:not(.has-pagebreaks).selecting #blocks .block[data-type=divider]{padding:6px 44px 6px 10px;min-height:39px}
+			body.formatting #blocks .block[data-type=divider] .col,body.selecting #blocks .block[data-type=divider] .col{display:none}
+			body.has-pagebreaks.formatting #blocks .block[data-type=divider],body.has-pagebreaks.selecting #blocks .block[data-type=divider]{padding:6px 36px 6px 0}
+			body:not(.has-pagebreaks).formatting #blocks .block[data-type=pagebreak],body:not(.has-pagebreaks).selecting #blocks .block[data-type=pagebreak]{height:auto;min-height:39px;padding:6px 36px 6px 10px}
+			body:not(.has-pagebreaks).formatting #blocks .block[data-type=pagebreak] .pagebreak-label,body:not(.has-pagebreaks).selecting #blocks .block[data-type=pagebreak] .pagebreak-label{display:flex;align-items:center;gap:10px;color:#8a8a8e;font-size:15px}
+			#sectionCards{position:absolute;inset:0;pointer-events:none;z-index:0}
+			#sectionCards[hidden]{display:none}
+			body:not(.has-pagebreaks).selecting #sectionCards,body:not(.has-pagebreaks).formatting #sectionCards{display:none}
+			#blocks{position:relative;z-index:1}
+			#editor.has-pagebreaks{margin-top:14px}
+			#editor.has-pagebreaks.title-alone{margin-top:0;border-top-color:transparent}
+			#editor.has-pagebreaks.title-alone #blocks{padding-top:28px}
+			.section-card{position:absolute;left:-8px;right:-8px;background:#fff;border:1px solid #dcdce1;border-radius:18px;box-shadow:none}
+			#lineMenu{position:fixed;z-index:15;left:50%;transform:translateX(-50%);width:min(351px,calc(100vw - 24px));height:58px;padding:5px;display:flex;align-items:stretch;gap:5px;background:#fff;border:1px solid #dcdce0;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+			#lineMenu[hidden]{display:none}
+			#lineMenu button{flex:1;height:100%;border-radius:13px;background:#f2f2f5;color:#8e8e93}
+			#lineMenu button:active{transform:scale(.95)}
+			#lineMenu .opt-thick{color:#1c1c1e}
+			#lineMenu .opt-break{background:transparent;color:#1c1c1e}
+			body.selecting main{padding-bottom:112px}
+			body.selecting #title,body.formatting #title{pointer-events:none}
+			body:not(.has-pagebreaks).formatting #blocks,body:not(.has-pagebreaks).selecting #blocks{margin:0 -10px;padding-top:16px;display:flex;flex-direction:column;gap:15px}
+			body:not(.has-pagebreaks).formatting #blocks .block,body:not(.has-pagebreaks).selecting #blocks .block{margin:0;min-height:39px;padding:6px 36px 6px 10px;border-radius:9px;pointer-events:none}
+			body.has-pagebreaks.formatting #blocks .block,body.has-pagebreaks.selecting #blocks .block{pointer-events:none}
+			body.has-pagebreaks.formatting #blocks .block:not([data-type=divider]):not([data-type=pagebreak]),body.has-pagebreaks.selecting #blocks .block:not([data-type=divider]):not([data-type=pagebreak]){padding-right:28px}
+			body.has-pagebreaks.formatting #blocks .block:not([data-type=divider]):not([data-type=pagebreak]) .text,body.has-pagebreaks.selecting #blocks .block:not([data-type=divider]):not([data-type=pagebreak]) .text{padding-right:0}
+			body.selecting #blocks .block{pointer-events:auto;cursor:pointer}
+			body.selecting #blocks .block .text{pointer-events:none}
+			body:not(.has-pagebreaks).formatting #blocks .block[data-type=page],body:not(.has-pagebreaks).selecting #blocks .block[data-type=page]{min-height:73px}
+			body.formatting #blocks .block:after,body.selecting #blocks .block:after{content:"";position:absolute;right:0;top:50%;margin-top:-9.5px;width:19px;height:19px;border:1.5px solid #8886;border-radius:50%;pointer-events:none}
+			body:not(.has-pagebreaks).formatting #blocks .block:after,body:not(.has-pagebreaks).selecting #blocks .block:after{right:11px;margin-top:-10px}
+			body:not(.has-pagebreaks).formatting #blocks .block.current,body:not(.has-pagebreaks).selecting #blocks .block.current{background:#ea6cb340}
+			body.has-pagebreaks.formatting #blocks .block.current::before,body.has-pagebreaks.selecting #blocks .block.current::before{content:"";position:absolute;inset:-6px -10px;border-radius:9px;background:#ea6cb340;z-index:-1;pointer-events:none}
+			body.has-pagebreaks.selecting #blocks .block[data-type=pagebreak]::before{content:"";position:absolute;inset:-7px -10px;background:transparent;pointer-events:auto}
+			body.has-pagebreaks.formatting #blocks .block[data-type=pagebreak].current::before,body.has-pagebreaks.selecting #blocks .block[data-type=pagebreak].current::before{background:transparent}
+			body.formatting #blocks .block.current:after,body.selecting #blocks .block.current:after{right:2px;margin-top:-7.5px;width:15px;height:15px;border:0;background:#ea6cb3}
+			body:not(.has-pagebreaks).formatting #blocks .block.current:after,body:not(.has-pagebreaks).selecting #blocks .block.current:after{right:13px}
+			body.has-pagebreaks.formatting #blocks .block[data-type=pagebreak].current:after,body.has-pagebreaks.selecting #blocks .block[data-type=pagebreak].current:after{box-shadow:0 0 12px 3px rgba(234,108,179,.28)}
+			.select-dot{display:none}
+			body.selecting #blocks .block .select-dot{display:block;position:absolute;right:-8px;top:-6px;bottom:-6px;width:48px;background:transparent;border:0;pointer-events:auto;z-index:2}
+			body:not(.has-pagebreaks).selecting #blocks .block .select-dot{right:0;top:0;bottom:0;width:44px}
+			#dropLine{position:absolute;left:0;right:0;height:2px;background:#f32487;border-radius:1px;box-shadow:0 3px 10px #f3248744;pointer-events:none;z-index:5}
+			#dropLine[hidden]{display:none}
+			body.dragging-block .block.dragging{position:relative;z-index:6;will-change:transform}
+			body.dragging-block .block.dragging::before{content:"";position:absolute;left:-15px;right:-15px;top:-6px;bottom:-6px;background:#fff;border-radius:7px;box-shadow:0 6px 16px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.05);z-index:-1;pointer-events:none}
+			body.dragging-block #handle{opacity:.45;cursor:grabbing;z-index:7}
+			header,footer,#handle,#lineMenu,#addPanel,#selectBar,#formatSheet,#moreSheet,#blocks .block,#blocks .thumb,#blocks .preview{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+			#blocks .text:not(:focus){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+			#blocks .text:focus{-webkit-user-select:text;user-select:text}
+			#blocks .text:not(:focus)::selection,body.dragging-block #blocks .text::selection,body.selecting #blocks .text::selection{background:transparent;color:inherit}
+			body.dragging-block #blocks,body.dragging-block #blocks .text,body.selecting #blocks,body.selecting #blocks .text,body.formatting #blocks,body.formatting #blocks .text{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+			body.dragging-block #blocks,body.dragging-block #blocks .text{touch-action:none}
+			body.dragging-block #blocks .text{pointer-events:none}
+			@media(prefers-color-scheme:dark){
+				#dropLine{background:#ea6eb4;box-shadow:0 3px 10px #ea6eb466}
+				body.dragging-block .block.dragging::before{background:#212121;box-shadow:0 6px 16px rgba(0,0,0,.38),0 0 0 1px #2a2a2a}
+				#blocks .block[data-type=divider][data-divider=dots] .divider-view i{background:#636366}
+				#blocks .block[data-type=divider][data-divider=dotted] .divider-view{border-top-color:#525256}
+				#blocks .block[data-type=divider][data-divider=thin] .divider-view{background:#525256}
+				#blocks .block[data-type=divider][data-divider=thick] .divider-view{background:#ececef}
+				.section-card{background:#222;border-color:#3c3c3c;box-shadow:none}
+				#lineMenu{background:#1c1c1e;border-color:#3a3a3c;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+				#lineMenu button{background:#2c2c2e;color:#7e7e84}
+				#lineMenu .opt-thick{color:#f4f4f6}
+				#lineMenu .opt-break{background:transparent;color:#fff}
+			}
+			/* Notion-style + insert panel replacing keyboard height & width, measured from IMG_3524-IMG_3531 (2026-12-26). */
+			#addPanel{position:fixed;z-index:15;left:0;right:0;bottom:0;height:var(--kb-h,336px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#f2f2f5;border-top:1px solid #e4e4e7;color:#1c1c1e;padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 22px);scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.22) transparent}
+			#addPanel[hidden]{display:none!important}
+			#addPanel.slide-in{animation:add-slide-up .22s cubic-bezier(.22,1,.36,1)}
+			@keyframes add-slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+			@media(prefers-reduced-motion:reduce){#addPanel.slide-in{animation:none}}
+			#addPanel::-webkit-scrollbar{width:3.5px}
+			#addPanel::-webkit-scrollbar-thumb{background:rgba(0,0,0,.22);border-radius:4px}
+			#addPanel .add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 9px}
+			#addPanel .add-sec{grid-column:1/-1;padding:12px 0 3px 8px;font:400 13.5px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#6e6e73}
+			#addPanel .add-sec:first-child{padding-top:4px}
+			#addPanel .add-tile{display:flex;align-items:center;gap:10px;min-height:46px;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid #e2e2e7;color:#1c1c1e;font:500 15px/1.18 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left}
+			#addPanel .add-tile:active{transform:scale(.97);background:#ebebf0}
+			#addPanel .add-ic{width:24px;height:24px;flex-shrink:0;display:grid;place-items:center;color:#7c7c82}
+			#addPanel .ic-h{font:700 15px/1 Georgia,"Times New Roman",serif;letter-spacing:-.03em;display:inline-flex;align-items:baseline}
+			#addPanel .ic-h sub{font:600 9.5px/1 -apple-system,BlinkMacSystemFont,sans-serif;vertical-align:baseline;margin-left:.5px}
+			#addPanel .ic-t{font:600 19px/1 Georgia,"Times New Roman",serif}
+			#addPanel .ic-th{display:inline-flex;align-items:center;gap:1.5px;font:600 13.5px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+			#addPanel .ic-th sub{font-size:9px;vertical-align:baseline}
+			#addPanel .ic-th i{width:0;height:0;border-left:4px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent;display:inline-block}
+			#addPanel .ic-sq{width:21px;height:21px;border-radius:5px;display:grid;place-items:center;font:700 12px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+			#addPanel .ic-sq.wht{background:#fff;color:#1c1c1e;border:1px solid rgba(0,0,0,.1)}
+			#addPanel .ic-sq.pink{background:#ff3366;color:#fff;font-size:11px;font-weight:700}
+			#addPanel .ic-sq.dark{background:#1e1b2e;color:#fff;font-size:6.5px;letter-spacing:.04em;border:1px solid rgba(255,255,255,.12)}
+			#addPanel .ic-sq.purple{background:#665cf6;color:#fff;font-size:12px;font-weight:800}
+			#addPanel .ic-sq.blue{background:#026aa7;color:#fff}
+			@media(prefers-color-scheme:dark){
+				#addPanel{background:#1b1b1c;border-top-color:#2b2b2d;color:#ececef;scrollbar-color:rgba(255,255,255,.28) transparent}
+				#addPanel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28)}
+				#addPanel .add-sec{color:#7c7c82}
+				#addPanel .add-tile{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08);color:#ececef}
+				#addPanel .add-tile:active{background:rgba(255,255,255,.08)}
+				#addPanel .add-ic{color:#94949a}
+				#addPanel .ic-sq.wht{border-color:transparent}
+			}
+			/* Block selection bottom bar, measured from IMG_3477 and IMG_3481 (2026-12-26). */
+			#selectBar{position:fixed;z-index:21;left:50%;bottom:max(13px,env(safe-area-inset-bottom,0px));width:343px;height:80px;margin-left:-171.5px;transform-origin:50% 100%;display:flex;align-items:stretch;background:#1a1a1a;color:#f4f4f4;border:1px solid #383838;border-radius:26px;box-shadow:0 10px 36px #0006}
+			#selectBar[hidden],#selectBar button[hidden]{display:none}
+			#selectBar .bar-main{flex:1;display:flex;align-items:stretch;justify-content:space-around;padding:0 6px}
+			#selectBar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:transparent;color:#9a9a9a;font:400 11px/1.1 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;white-space:nowrap}
+			#selectBar .bar-main button{flex:1;height:100%}
+			#selectBar .bar-delete{width:69px;height:calc(100% + 2px);flex-shrink:0;border:1px solid #383838;border-radius:26px;margin:-1px -1px -1px 0}
+			#selectBar .aa{font-size:21px;font-weight:500;line-height:24px;color:#d6b5fe}
+			#selectBar .ic-content{color:#91aefc}
+			#selectBar .ic-remind{color:#fdf8ab}
+			#selectBar .ic-actions{color:#c4cfde}
+			#selectBar .ic-delete{color:#f5a4b0}
+			#selectBar .ic-orb{display:block;width:24px;height:24px;border-radius:50%;background:conic-gradient(#ff337e,#ff9a38,#a743e8,#398cf4,#ff337e);position:relative}
+			#selectBar .ic-orb:after{content:"";position:absolute;inset:4.5px;border-radius:50%;background:#1a1a1a}
+			#formatSheet button[aria-pressed=true][data-type]{background:#2a1a22;border:1.5px solid #ea6cb3}
+			#formatSheet .rule[hidden]{display:none}
+			#moreSheet{position:fixed;z-index:22;left:50%;bottom:calc(max(13px,env(safe-area-inset-bottom,0px)) + 3px);width:377px;height:218px;margin-left:-188.5px;transform-origin:50% 100%;background:#141414;color:#f4f4f4;border:1px solid #2c2c2c;border-radius:22px;box-shadow:0 10px 36px #0006}
+			#moreSheet[hidden]{display:none}
+			#moreSheet .grabber{position:absolute;left:169px;top:6px;width:38px;height:4px;border-radius:2px;background:#333;cursor:grab;touch-action:none}
+			#moreSheet .line{position:absolute;left:13px;width:351px;height:1px;background:#2c2c2c}
+			#moreSheet button{position:absolute;display:flex;align-items:center;justify-content:center;gap:9px;background:transparent;color:inherit;border:1.5px solid transparent;border-radius:12px;font:400 17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+			#moreSheet .title{font-weight:700;font-size:18px}
+			#moreSheet .subtitle{font-weight:600;font-size:18px}
+			#moreSheet .heading{font-weight:600;font-size:18px;color:#ccc}
+			#moreSheet .strong{font-weight:700}
+			#moreSheet .caption{font-size:15px;color:#aaa}
+			#moreSheet .page,#moreSheet .card{background:#333}
+			#moreSheet button[aria-pressed=true]{background:#2a1a22;border-color:#ea6cb3}
+		</style>
+	</head>
+	<body>
+		<header>
+			<button class="round" id="back" aria-label="Back">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="2.15"
+					aria-hidden="true">
+					<path d="M15.5 4.5 8 12l7.5 7.5" />
+				</svg>
+			</button>
+			<div id="subpageCrumb" hidden><div class="crumb-title"></div><div class="crumb-path"></div></div>
+			<button class="round confirm" id="confirm" aria-label="Confirm">
+				<svg
+					width="27"
+					height="27"
+					viewBox="0 0 24 24"
+					stroke-width="2.25"
+					aria-hidden="true">
+					<path d="m3.5 12 6.2 6.2L20.5 5.5" />
+				</svg>
+			</button>
+		</header>
+		<main>
+			<div id="pageSurface">
+				<div id="sectionCards" hidden></div>
+				<textarea
+					id="title"
+					rows="1"
+					placeholder="Page Title"
+					aria-label="Page Title"
+					autocomplete="off"></textarea>
+				<section id="editor">
+					<div id="blocks"></div>
+					<div id="dropLine" hidden></div>
+					<template id="blockTemplate"><div class="block"><span class="thumb" aria-hidden="true"><svg width="46" height="55" viewBox="0 0 46 55" stroke-width="1.6"><path d="M4 7h38M4 11h19M4 15h38M4 19h19M4 23h38M4 27h19"/></svg></span><div class="divider-view" aria-hidden="true"><i></i><i></i><i></i></div><div class="pagebreak-label" aria-hidden="true"><svg width="20" height="16" viewBox="0 0 24 18" aria-hidden="true"><rect x="2" y="1" width="20" height="6.5" rx="2" fill="currentColor" stroke="none"/><rect x="2" y="10.5" width="20" height="6.5" rx="2" fill="currentColor" stroke="none"/></svg><span>Page break</span></div><div class="col"><textarea class="text" rows="1" aria-label="Page content"></textarea><div class="preview">Preview of the page will be displayed here</div></div><button type="button" class="select-dot" aria-label="Unselect block"></button></div></template><span id="handle"
+						><svg
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							stroke-width="1.5">
+							<path d="M3 7h18M3 12h18M3 17h18" /></svg
+					></span>
+				</section>
+			</div>
+		</main>
+		<footer>
+			<button
+				id="write"
+				aria-label="Writing commands"
+				aria-expanded="false">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="1.65"
+					aria-hidden="true">
+					<path
+						d="M11 4.5h7.5A2.5 2.5 0 0 1 21 7v12a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19v-4" />
+					<path d="m3 14.5 7.5-11 2 1.4-7.6 11-2.4 1z" />
+					<path d="M12 10h5m-7 4h7m-7 4h5" opacity=".65" />
+				</svg>
+			</button>
+			<button
+				class="expanded"
+				id="format"
+				aria-label="Text formatting"
+				hidden>
+				Aa
+			</button>
+			<button class="expanded" id="more" aria-label="More" hidden>
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					stroke-width="3">
+					<path d="M12 5h.01M12 12h.01M12 19h.01" />
+				</svg>
+			</button>
+			<button class="expanded" id="line" aria-label="Insert line" hidden>
+				<svg
+					width="34"
+					height="24"
+					viewBox="0 0 34 24"
+					stroke-width="1.4">
+					<path d="M1 12h32" />
+				</svg>
+			</button>
+			<button
+				id="enterSubpage"
+				aria-label="Open as subpage"
+				hidden>
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					stroke-width="1.8"
+					aria-hidden="true">
+					<circle cx="12" cy="12" r="9.25" />
+					<path d="M8.5 12h7m-3-3.2L15.7 12l-3.2 3.2" />
+				</svg>
+			</button>
+			<button class="expanded" id="add" aria-label="Add" aria-expanded="false" hidden>
+				<svg
+					width="24"
+					height="24"
+					viewBox="0 0 24 24"
+					stroke-width="2">
+					<path d="M12 4v16M4 12h16" />
+				</svg>
+			</button>
+			<span id="addSlot" aria-hidden="true" hidden></span>
+			<span class="spacer" id="spacer"></span>
+			<button aria-label="Paste" id="paste">
+				<svg
+					width="25"
+					height="25"
+					viewBox="0 0 24 24"
+					stroke-width="1.7"
+					aria-hidden="true">
+					<path
+						d="M9 5V3.8A1.8 1.8 0 0 1 10.8 2h7.4A1.8 1.8 0 0 1 20 3.8v12.4a1.8 1.8 0 0 1-1.8 1.8H17" />
+					<path
+						d="M5.8 6.5h6.7l5 5v8.7a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20.2V8.3a1.8 1.8 0 0 1 1.8-1.8Z" />
+					<path d="M12.5 6.5v5h5" />
+				</svg>
+			</button>
+			<button aria-label="Hide keyboard" id="hide">
+				<svg
+					width="28"
+					height="28"
+					viewBox="0 0 24 24"
+					stroke-width="1.65"
+					aria-hidden="true">
+					<path
+						d="M14.5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v6" />
+					<path
+						d="M5.5 8h.5m3 0h.5m3 0h.5m3 0h.5m-11 3.5h.5m3 0h.5m3 0h.5m3 0h.5M6 15h7" />
+					<path d="M19 14v7m-3-3 3 3 3-3" />
+				</svg>
+			</button>
+		</footer>
+		<div id="commandMenu" role="menu" aria-label="Writing commands" hidden>
+			<button role="menuitem" type="button">
+				<span class="symbol orb"></span>Assistant
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" /></svg></span
+				>List<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M11 5h10M11 10h10M11 15h10M11 20h6M3 9l4 3-4 3z" /></svg></span
+				>Indentation<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="m2 18 4-11 4 11M3.5 14h5M12 18l5-14 5 14m-8-5h6" /></svg></span
+				>Text Style<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M8 8V5a3 3 0 1 0-3 3h14a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H5a3 3 0 1 0 3 3z" /></svg></span
+				>Actions<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M4 6h5v5H4zM14 6h6M14 10h6M4 15h16M4 19h16" /></svg></span
+				>Decorations<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="m14 4 6 6-8 8-6-6zM5 13l-3 7 7-3M16 2l6 6" /></svg></span
+				>Color<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="M3 5h18M3 10h12M3 15h18M3 20h12" /></svg></span
+				>Alignment<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="m4 19 8-15 8 15M7 14h10" /></svg></span
+				>Font<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="12" cy="13" r="8" />
+						<path d="M12 8v5l3 2M3 5l4-3m10 0 4 3" /></svg></span
+				>Remind me<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="5" width="18" height="16" rx="2" />
+						<path
+							d="M3 10h18M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2" /></svg></span
+				>Date & Time<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="12" cy="12" r="9" />
+						<rect x="7" y="8" width="10" height="9" rx="1" />
+						<path d="M7 11h10" /></svg></span
+				>Move to Daily Note<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="6" width="16" height="13" rx="2" />
+						<path
+							d="m4 16 5-5 4 4 3-3 3 3M7 3h13a2 2 0 0 1 2 2v10" />
+						<circle cx="8" cy="10" r="1" /></svg></span
+				>Insert File or Media<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<circle cx="9" cy="8" r="3" />
+						<path
+							d="M2 20v-2a7 7 0 0 1 14 0v2zM16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v1h-4" /></svg></span
+				>Social<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<path d="M3 9h18M3 15h18M10 4v16" /></svg></span
+				>Insert Table<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="5" width="18" height="14" rx="3" />
+						<path d="m8 16 4-8 4 8m-6-3h4" /></svg></span
+				>Insert Snippet<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path d="M5 12h14" /></svg></span
+				>Insert Separator<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<circle cx="8" cy="9" r="1.5" />
+						<path d="m4 18 6-6 4 4 3-3 4 4" /></svg></span
+				>Cover Image<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<path d="M7 9h2m3 0h5M7 14h2m3 0h5" /></svg></span
+				>Collections<span class="arrow">›</span>
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<rect x="4" y="4" width="16" height="16" rx="2" />
+						<path d="m9 9 6 6m0-6-6 6" /></svg></span
+				>Clear Format
+			</button>
+			<button role="menuitem" type="button">
+				<span class="symbol"
+					><svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						stroke-width="1.65"
+						aria-hidden="true">
+						<path
+							d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" /></svg></span
+				>Delete Block
+			</button>
+		</div>
+		<div id="lineMenu" role="menu" aria-label="Dividers and page break" hidden>
+			<button type="button" data-kind="divider" data-style="dots" aria-label="Three dots divider"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><circle cx="7" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="17" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="27" cy="6" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" data-kind="divider" data-style="dotted" aria-label="Dotted line divider"><svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true"><line x1="3" y1="6" x2="33" y2="6" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.5 3.5" stroke-linecap="round"/></svg></button>
+			<button type="button" class="opt-break" data-kind="pagebreak" aria-label="Page break"><svg width="46" height="36" viewBox="0 0 46 36" aria-hidden="true"><rect x="2" y="2" width="42" height="14" rx="3.5" fill="currentColor" stroke="none"/><rect x="2" y="20" width="42" height="14" rx="3.5" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" data-kind="divider" data-style="thin" aria-label="Thin line divider"><svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true"><line x1="3" y1="6" x2="33" y2="6" stroke="currentColor" stroke-width="1.2"/></svg></button>
+			<button type="button" class="opt-thick" data-kind="divider" data-style="thick" aria-label="Thick line divider"><svg width="36" height="12" viewBox="0 0 36 12" aria-hidden="true"><line x1="3" y1="6" x2="33" y2="6" stroke="currentColor" stroke-width="2.2"/></svg></button>
+		</div>
+		<div id="addPanel" role="region" aria-label="Insert block" hidden>
+			<div class="add-grid" id="addGrid"></div>
+		</div>
+		<div id="formatBackdrop" hidden></div>
+		<div id="formatSheet" role="dialog" aria-label="Text formatting" hidden>
+			<span class="grabber"></span>
+			<button type="button" class="heading" data-type="heading" style="left:12px;top:18px;width:99px;height:54px" aria-label="Heading">Heading</button>
+			<button type="button" data-type="body" style="left:114px;top:18px;width:66px;height:54px" aria-label="Body">Body</button>
+			<button type="button" data-type="page" style="left:183px;top:18px;width:95px;height:54px" aria-label="Page"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="1" y="1" width="16" height="18" rx="2.5" fill="#f4f4f4" stroke="none"/><path d="M4 4h10v5H4z" fill="#777" stroke="none"/><path d="M4 12h10M4 15h10" stroke="#999" stroke-width="1.3"/></svg>Page</button>
+			<span class="rule" data-between="heading body" style="left:112px"></span>
+			<span class="rule" data-between="body page" style="left:181px"></span>
+			<span class="rule" data-between="page more" style="left:279px"></span>
+			<button type="button" class="more" style="left:286px;top:18px;width:64px;height:54px" aria-label="More">More…</button>
+			<button type="button" class="tile" style="left:12px;top:80px;width:53px;height:54px" aria-label="To-do"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-7"/></svg></button>
+			<button type="button" class="tile" style="left:69px;top:80px;width:53px;height:54px" aria-label="Toggle"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+			<button type="button" class="tile" style="left:125px;top:80px;width:53px;height:54px" aria-label="Bulleted list"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+			<button type="button" class="tile" style="left:181px;top:80px;width:53px;height:54px" aria-label="Numbered list"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><g fill="currentColor" stroke="none" font-size="7.5" font-weight="700"><text x="1.5" y="8.5">1</text><text x="1.5" y="14.5">2</text><text x="1.5" y="20.5">3</text></g></svg></button>
+			<button type="button" class="tile" style="left:247px;top:80px;width:53px;height:54px" aria-label="Outdent" disabled><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M3 5h13M3 10h13M3 15h13M3 20h8"/><path d="m23 9-4 3 4 3z" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" class="tile" style="left:303px;top:80px;width:53px;height:54px" aria-label="Indent"><svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M9 5h13M9 10h13M9 15h13M9 20h8"/><path d="m1 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg></button>
+			<button type="button" class="tile" style="left:12px;top:142px;width:108px;height:54px" aria-label="Focus"><span class="bar"></span>Focus</button>
+			<button type="button" class="tile block" style="left:127px;top:142px;width:108px;height:54px" aria-label="Block" aria-pressed="true"><span>Block</span></button>
+			<button type="button" class="" style="left:252px;top:149px;width:40px;height:40px" aria-label="Color"><span class="wheel"></span></button>
+			<button type="button" class="" style="left:308px;top:142px;width:40px;height:54px" aria-label="More options"><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="3.4" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+		</div>
+		<div id="moreSheet" role="dialog" aria-label="More styles" hidden>
+			<span class="grabber"></span>
+			<button type="button" class="title" data-type="title" style="left:15px;top:20px;width:110px;height:50px">Title</button>
+			<button type="button" class="subtitle" data-type="subtitle" style="left:133px;top:20px;width:110px;height:50px">Subtitle</button>
+			<button type="button" class="heading" data-type="heading" style="left:252px;top:20px;width:110px;height:50px">Heading</button>
+			<button type="button" class="strong" data-type="strong" style="left:15px;top:87px;width:110px;height:50px">Strong</button>
+			<button type="button" class="body" data-type="body" style="left:133px;top:87px;width:110px;height:50px">Body</button>
+			<button type="button" class="caption" data-type="caption" style="left:252px;top:87px;width:110px;height:50px">Caption</button>
+			<button type="button" class="page" data-type="page" style="left:13px;top:151px;width:114px;height:54px"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="1" y="1" width="16" height="18" rx="2.5" fill="#f4f4f4" stroke="none"/><path d="M4 4h10v5H4z" fill="#777" stroke="none"/><path d="M4 12h10M4 15h10" stroke="#999" stroke-width="1.3"/></svg>Page</button>
+			<button type="button" class="card" data-type="card" style="left:135px;top:156px;width:106px;height:46px"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="1" width="20" height="16" rx="3" fill="#8a8874" stroke="none"/><rect x="6" y="6" width="15" height="11" rx="2" fill="#f4f4f4" stroke="none"/><path d="M9 10h9M9 13h9" stroke="#999" stroke-width="1.2"/></svg>Card</button>
+			<span class="line" style="top:78px"></span><span class="line" style="top:145px"></span>
+		</div>
+		<div id="selectBar" role="toolbar" aria-label="Block actions" hidden>
+			<div class="bar-main">
+				<button type="button" aria-label="Style"><span class="aa" aria-hidden="true">Aa</span>Style</button>
+				<button type="button" class="single-only" aria-label="+ Content"><svg class="ic-content" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7m-3-3 3 3-3 3"/></svg>+ Content</button>
+				<button type="button" class="multi-only" aria-label="Group" hidden><svg width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><path d="M5 19 15 9m-2.5 2.5 2 2" stroke="#e4e4e6"/><path d="m14.5 6 .6-2 .6 2 2 .6-2 .6-.6 2-.6-2-2-.6z" fill="#fbf353" stroke="none"/><path d="m19 9 .4-1.3.4 1.3 1.3.4-1.3.4-.4 1.3-.4-1.3-1.3-.4z" fill="#f675b6" stroke="none"/><path d="m9 6 .4-1.3.4 1.3 1.3.4-1.3.4-.4 1.3-.4-1.3-1.3-.4z" fill="#65f0d8" stroke="none"/></svg>Group</button>
+				<button type="button" class="single-only" aria-label="Remind"><svg class="ic-remind" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 5l3-2m11 2-3-2M7 19.5l-1.5 1.5M17 19.5l1.5 1.5"/></svg>Remind</button>
+				<button type="button" aria-label="Actions"><svg class="ic-actions" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.9" aria-hidden="true"><path d="M12 3.5v10m-3.5-6.5L12 3.5l3.5 3.5M6.5 10.5H5.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>Actions</button>
+				<button type="button" class="multi-only" aria-label="Assistant" hidden><span class="ic-orb" aria-hidden="true"></span>Assistant</button>
+			</div>
+			<button type="button" class="bar-delete" aria-label="Delete"><svg class="ic-delete" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.9" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5M10 11v6m4-6v6"/></svg>Delete</button>
+		</div>
+		<script>
+			const titleField=document.getElementById('title');
+			const blocks=document.getElementById('blocks');
+			const pageDataMap=new WeakMap();
+			const pageStack=[];
+			function getSubpagePreview(pageData){
+			  if(!pageData||!Array.isArray(pageData.blocks))return '';
+			  for(const b of pageData.blocks){
+			    const t=(b.value||'').trim();
+			    if(t)return t;
+			  }
+			  return '';
+			}
+			function updateBlockPreview(block,pageData){
+			  const preview=block.querySelector('.preview');
+			  if(!preview)return;
+			  const text=getSubpagePreview(pageData);
+			  if(block.dataset.type==='page')preview.textContent=text||'Preview of the page will be displayed here';
+			  else preview.textContent=text;
+			}
+// The body is a list of blocks, one per line; bodyField is the one being edited.
+function makeBlock(type,value){
+ const block=document.getElementById('blockTemplate').content.firstElementChild.cloneNode(true);
+ block.querySelector('.text').value=value;setType(block,type);return block;
+}
+function setType(block,type,divider){
+ block.dataset.type=type;
+ if(type==='divider'){block.dataset.divider=divider||'thin';block.querySelector('.text').value='';}
+ else delete block.dataset.divider;
+ block.querySelector('.text').placeholder=type==='page'?'Page Title':'';
+ updateBlockPreview(block,pageDataMap.get(block));
+}
+function isPageBreak(block){return !!block&&block.dataset.type==='pagebreak';}
+function isDivider(block){return !!block&&block.dataset.type==='divider';}
+function isStructural(block){return isPageBreak(block)||isDivider(block);}
+function getEditableField(preferBlock){
+ const list=[...blocks.children];
+ const first=preferBlock&&!isPageBreak(preferBlock)?preferBlock:list.find(b=>!isPageBreak(b));
+ return first?first.querySelector('.text'):blocks.querySelector('.text');
+}
+function placeHandle(field){
+ const handle=document.getElementById('handle'),block=field.closest('.block');
+ handle.style.visibility=(!block||block.dataset.type==='page'||isStructural(block))?'hidden':'';
+ if(block)handle.style.top=(isDivider(block)?block.offsetTop+block.offsetHeight/2-12:block.offsetTop+field.offsetTop+field.offsetHeight/2-12)+'px';
+}
+function fitText(field){
+ const b=field.closest('.block');
+ if(b&&isStructural(b)){field.style.height='';return;}
+ field.style.height='auto';field.style.height=field.scrollHeight+'px';
+}
+blocks.appendChild(makeBlock('body',''));
+let bodyField=blocks.querySelector('.text');
+bodyField.id='bodyText';
+const isBody=el=>!!el&&el.classList.contains('text')&&!isPageBreak(el.closest('.block'));
+			const pageSurface=document.getElementById('pageSurface');
+			const editor=document.getElementById('editor');
+			const sectionCards=document.getElementById('sectionCards');
+			let active=titleField;
+			const toolbar=document.querySelector('footer');
+			const lineBtn=document.getElementById('line');
+			const lineMenu=document.getElementById('lineMenu');
+			const addBtn=document.getElementById('add');
+			const addPanel=document.getElementById('addPanel');
+			const addGrid=document.getElementById('addGrid');
+			let lastKeyboardH=336,addSaved=null;
+			const ADD_SECTIONS=[
+			  ['Basic blocks',[
+			    ['text','Text','<span class="ic-t">T</span>'],
+			    ['h1','Heading 1','<span class="ic-h">H<sub>1</sub></span>'],
+			    ['h2','Heading 2','<span class="ic-h">H<sub>2</sub></span>'],
+			    ['h3','Heading 3','<span class="ic-h">H<sub>3</sub></span>'],
+			    ['h4','Heading 4','<span class="ic-h">H<sub>4</sub></span>'],
+			    ['bullet','Bulleted list','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.8"><circle cx="4" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="13.5" r="1.2" fill="currentColor" stroke="none"/><path d="M8.5 6.5h8.5M8.5 13.5h8.5"/></svg>'],
+			    ['number','Numbered list','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.8"><text x="2.5" y="8.5" fill="currentColor" stroke="none" font-size="6.5" font-weight="700">1</text><text x="2.5" y="15.5" fill="currentColor" stroke="none" font-size="6.5" font-weight="700">2</text><path d="M8.5 6.5h8.5M8.5 13.5h8.5"/></svg>'],
+			    ['todo','To-do list','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.7"><path d="m2.5 6.5 1.8 1.8 2.8-3M2.5 13.5l1.8 1.8 2.8-3M9 6.5h8M9 13.5h8"/></svg>'],
+			    ['toggle','Toggle list','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.8"><path d="m3 4.5 3.5 2L3 8.5zM3 11.5l3.5 2L3 15.5z" fill="currentColor" stroke="none"/><path d="M9 6.5h8M9 13.5h8"/></svg>'],
+			    ['page','Page','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M5 2.5h6.5l3.5 3.5v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 9.5h5M7.5 12.5h5"/></svg>'],
+			    ['callout','Callout','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><rect x="3" y="4" width="10" height="4" rx="1.5"/><path d="M4 11h12M4 14.5h9"/></svg>'],
+			    ['quote','Quote','<svg width="20" height="20" viewBox="0 0 20 20"><path d="M7.5 7.5a2.5 2.5 0 0 0-2.5 2.5c0 1.4 1.1 2.5 2.5 2.5v1c0 1-1 1.5-2 1.8M14 7.5a2.5 2.5 0 0 0-2.5 2.5c0 1.4 1.1 2.5 2.5 2.5v1c0 1-1 1.5-2 1.8" stroke-width="1.7"/></svg>'],
+			    ['table','Table','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 8h14M3 12h14M8 4v12"/></svg>'],
+			    ['divider','Divider','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.8"><path d="M4 10h12"/></svg>'],
+			    ['linkpage','Link to page','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M5 2.5h6l3.5 3.5v11.5H5z"/><path d="m7 14.5 5-5m-3.5 0H12v3.5"/></svg>']
+			  ]],
+			  ['Media',[
+			    ['image','Image','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7" cy="8" r="1.2" fill="currentColor" stroke="none"/><path d="m3.5 14 4-4 3 3 2.5-2.5 3.5 3.5"/></svg>'],
+			    ['video','Video','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m8.5 7.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg>'],
+			    ['audio','Audio','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M3.5 8.5v3h3l3.5 3V5.5l-3.5 3z"/><path d="M12.5 7.5a3.5 3.5 0 0 1 0 5M14.8 5.5a6.5 6.5 0 0 1 0 9"/></svg>'],
+			    ['code','Code','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><path d="M6.5 7 3.5 10l3 3M13.5 7l3 3-3 3M11 5.5l-2 9"/></svg>'],
+			    ['file','File','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><path d="m14.5 8.5-5.8 5.8a2.8 2.8 0 0 1-4-4l6.2-6.2a1.9 1.9 0 0 1 2.7 2.7l-6 6a1 1 0 0 1-1.4-1.4l5.2-5.2"/></svg>'],
+			    ['bookmark','Web bookmark','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M5.5 3.5h9a1 1 0 0 1 1 1v12.5L10 13.5 4.5 17V4.5a1 1 0 0 1 1-1Z"/></svg>']
+			  ]],
+			  ['Database',[
+			    ['table-view','Table view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 8h14M3 12h14M8 4v12"/></svg>'],
+			    ['board-view','Board view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M7.5 4v12M12.5 4v12"/></svg>'],
+			    ['gallery-view','Gallery view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="3" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="3" y="11" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11" width="5.5" height="5.5" rx="1"/></svg>'],
+			    ['list-view','List view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.7"><path d="M3.5 5.5h2M8 5.5h8.5M3.5 10h2M8 10h8.5M3.5 14.5h2M8 14.5h8.5"/></svg>'],
+			    ['feed-view','Feed view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M6.5 6.5h7v4h-7zM6.5 13.5h5"/></svg>'],
+			    ['dashboard-view','Dashboard view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="3" y="3.5" width="6" height="6" rx="1"/><rect x="11" y="3.5" width="6" height="4" rx="1"/><rect x="11" y="9.5" width="6" height="7" rx="1"/><rect x="3" y="11.5" width="6" height="5" rx="1"/></svg>'],
+			    ['calendar-view','Calendar view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><rect x="3" y="4" width="14" height="12.5" rx="1.5"/><path d="M3 8h14M7 2.5v3M13 2.5v3M6.5 11h2M11.5 11h2M6.5 13.5h2"/></svg>'],
+			    ['timeline-view','Timeline view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M5.5 7.5h5M8.5 10.5h6M6.5 13.5h4"/></svg>'],
+			    ['map-view','Map view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><path d="M3 5.5 7.5 4l5 1.5L17 4v10.5L12.5 16l-5-1.5L3 16z"/><path d="M7.5 4v10.5M12.5 5.5V16"/></svg>'],
+			    ['vbar-chart','Vertical bar chart','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="3.5" y="10" width="3" height="6" rx=".7"/><rect x="8.5" y="4.5" width="3" height="11.5" rx=".7"/><rect x="13.5" y="7.5" width="3" height="8.5" rx=".7"/></svg>'],
+			    ['hbar-chart','Horizontal bar chart','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="3.5" y="4" width="8" height="2.8" rx=".7"/><rect x="3.5" y="8.6" width="13" height="2.8" rx=".7"/><rect x="3.5" y="13.2" width="6" height="2.8" rx=".7"/></svg>'],
+			    ['line-chart','Line chart','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><path d="M3.5 4v12.5h13M5.5 13l3.5-4 3 2 4-5.5"/></svg>'],
+			    ['donut-chart','Donut chart','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.8"/><path d="M10 3.5V7M15.5 13l-3-1.8"/></svg>'],
+			    ['number-chart','Number chart','<span class="ic-sq wht">#</span>'],
+			    ['db-inline','Database - Inline','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><path d="M3 6V4.5A1.5 1.5 0 0 1 4.5 3H6m8 0h1.5A1.5 1.5 0 0 1 17 4.5V6m0 8v1.5a1.5 1.5 0 0 1-1.5 1.5H14m-8 0H4.5A1.5 1.5 0 0 1 3 15.5V14"/><ellipse cx="10" cy="7" rx="4" ry="1.6"/><path d="M6 7v6c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6V7M6 10c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6"/></svg>'],
+			    ['db-full','Database - Full page','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><ellipse cx="10" cy="5.5" rx="5.5" ry="2.2"/><path d="M4.5 5.5v9c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2v-9M4.5 10c0 1.2 2.5 2.2 5.5 2.2s5.5-1 5.5-2.2"/></svg>'],
+			    ['linked-view','Linked view','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><ellipse cx="10" cy="5.5" rx="5.2" ry="2"/><path d="M4.8 5.5v8.5c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V5.5M4.8 9.8c0 1.1 2.3 2 5.2 2M7 15l4.5-4.5M9 10.5h2.5V13"/></svg>']
+			  ]],
+			  ['Advanced blocks',[
+			    ['toc','Table of contents','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.7"><path d="M3.5 5.5h5M6 9.5h7M6 13.5h5M3.5 9.5h.5M3.5 13.5h.5"/></svg>'],
+			    ['equation','Block equation','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="3" y="4" width="14" height="12" rx="2"/><text x="10" y="13.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="10.5" font-weight="600">Σ</text></svg>'],
+			    ['button','Button','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M6.5 10h6.5m-2.5-2.5 2.5 2.5-2.5 2.5"/></svg>'],
+			    ['breadcrumb','Breadcrumb','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><path d="M5 2.5h6l3.5 3.5v11.5H5z"/><path d="M8 9.5h4M8 12.5h4M9 8v6M11 8v6"/></svg>'],
+			    ['tabs','Tabs','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M2.5 6.5a2 2 0 0 1 2-2h3.5l1.5 2h6a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/></svg>'],
+			    ['synced','Synced block','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M3.5 6h12M3.5 9.5h6M14 10a3.5 3.5 0 1 1-3 5.2M14 8.5V10h1.5"/></svg>'],
+			    ['th1','Toggle heading 1','<span class="ic-th"><i></i>H<sub>1</sub></span>'],
+			    ['th2','Toggle heading 2','<span class="ic-th"><i></i>H<sub>2</sub></span>'],
+			    ['th3','Toggle heading 3','<span class="ic-th"><i></i>H<sub>3</sub></span>'],
+			    ['notetaker','Notetaker','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.4"><path d="M4.5 3h6l3 3v3.5M10.5 16H4.5V3"/><circle cx="14" cy="12" r="1.8"/><path d="M11.5 12.5a2.5 2.5 0 0 0 5 0M14 15v2"/></svg>'],
+			    ['mermaid','Code - Mermaid','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.5"><path d="M4 5c2.5 0 4 2 6 5 2-3 3.5-5 6-5-1 3.5-2.5 5.5-4.5 6.5V16h-3v-4.5C6.5 10.5 5 8.5 4 5Z"/></svg>']
+			  ]],
+			  ['Embeds',[
+			    ['embed','Embed','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><path d="M5 4H3.5v4.5M15 4h1.5v4.5M5 16H3.5v-4.5M15 16h1.5v-4.5M8 12l4-4"/><circle cx="8" cy="12" r="1.8"/><circle cx="12" cy="8" r="1.8"/></svg>'],
+			    ['html','HTML','<svg width="20" height="20" viewBox="0 0 20 20" stroke-width="1.6"><path d="M5 4H3.5v4.5M15 4h1.5v4.5M5 16H3.5v-4.5M15 16h1.5v-4.5M8 12l4-4"/><circle cx="8" cy="12" r="1.8"/><circle cx="12" cy="8" r="1.8"/></svg>'],
+			    ['gdrive','Google Drive','<svg width="20" height="20" viewBox="0 0 24 24"><path d="M8.5 4h7l6 10.5h-7z" fill="#ffba00" stroke="none"/><path d="M2.5 14.5 8.5 4l3.5 6-6 10.5z" fill="#00ac47" stroke="none"/><path d="M6 20.5h12l3.5-6h-12z" fill="#2684fc" stroke="none"/></svg>'],
+			    ['tweet','Tweet','<svg width="17" height="17" viewBox="0 0 24 24" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg>'],
+			    ['gist','GitHub Gist','<svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.4 9.4 0 0 1 5 0c2-1.3 2.8-1 2.8-1a3.6 3.6 0 0 1 .1 2.7 3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z" fill="currentColor" stroke="none" opacity=".7"/></svg>'],
+			    ['gmaps','Google Maps','<svg width="18" height="20" viewBox="0 0 20 22"><path d="M10 1.5a6.5 6.5 0 0 0-6.5 6.5c0 4.5 6.5 12 6.5 12s6.5-7.5 6.5-12A6.5 6.5 0 0 0 10 1.5Z" fill="#4285f4" stroke="none"/><path d="M10 1.5A6.5 6.5 0 0 0 4.2 5l5.8 3.5V1.5Z" fill="#ea4335" stroke="none"/><path d="M3.5 8c0 2 1.2 4.3 2.7 6.3L10 8.5 4.2 5A6.5 6.5 0 0 0 3.5 8Z" fill="#fbbc04" stroke="none"/><path d="M10 20s3.8-4.4 5.5-8.5L10 8.5 6.2 14.3C8 17 10 20 10 20Z" fill="#34a853" stroke="none"/><circle cx="10" cy="8" r="2.4" fill="#fff" stroke="none"/></svg>'],
+			    ['figma','Figma','<svg width="16" height="20" viewBox="0 0 18 24"><rect x="3" y="2" width="6" height="6" rx="3" fill="#f24e1e" stroke="none"/><rect x="9" y="2" width="6" height="6" rx="3" fill="#ff7262" stroke="none"/><rect x="3" y="8" width="6" height="6" rx="3" fill="#a259ff" stroke="none"/><circle cx="12" cy="11" r="3" fill="#1abcfe" stroke="none"/><path d="M3 17a3 3 0 0 1 3-3h3v3a3 3 0 0 1-6 0Z" fill="#0acf83" stroke="none"/></svg>'],
+			    ['abstract','Abstract','<span class="ic-sq wht"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="5.5" cy="10.5" r="2.6" stroke="#1c1c1e" stroke-width="2"/><path d="M4 3.5h8.5V12" stroke="#1c1c1e" stroke-width="2"/></svg></span>'],
+			    ['invision','Invision','<span class="ic-sq pink">in</span>'],
+			    ['mixpanel','Mixpanel','<svg width="18" height="16" viewBox="0 0 20 18"><path d="M3 3l5 6-5 6V3Zm14 0-5 6 5 6V3Z" fill="currentColor" stroke="none" opacity=".7"/></svg>'],
+			    ['framer','Framer','<svg width="15" height="20" viewBox="0 0 16 22"><path d="M2 2h12v6H8L2 2Zm0 6h6l6 6H2V8Zm0 6h6v6l-6-6Z" fill="currentColor" stroke="none" opacity=".75"/></svg>'],
+			    ['whimsical','Whimsical','<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8b3dff" stroke="none"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="#fff" stroke="none" transform="rotate(45 10 10)"/><rect x="8.2" y="8.2" width="3.6" height="3.6" fill="#06b6d4" stroke="none" transform="rotate(45 10 10)"/></svg>'],
+			    ['miro','Miro','<span class="ic-sq wht" style="font-size:7px;font-weight:800;letter-spacing:-.02em">miro</span>'],
+			    ['sketch','Sketch','<span class="ic-sq wht"><svg width="13" height="12" viewBox="0 0 16 14"><path d="M3.5 2h9L15 5.5 8 13 1 5.5Z" stroke="#1c1c1e" stroke-width="1.3"/><path d="M1 5.5h14M5 2l3 11 3-11" stroke="#1c1c1e" stroke-width="1"/></svg></span>'],
+			    ['excalidraw','Excalidraw','<svg width="18" height="18" viewBox="0 0 20 20" stroke-width="1.4"><path d="m10 3-4.5 9.5L8 17h4l2.5-4.5zM10 3v6.5"/><circle cx="10" cy="10.5" r="1.1"/></svg>'],
+			    ['pdf','PDF','<svg width="18" height="20" viewBox="0 0 20 22" stroke-width="1.4"><path d="M4.5 2.5h7l3.5 3.5V19H4.5z"/><text x="9.8" y="13" text-anchor="middle" fill="currentColor" stroke="none" font-size="4.6" font-weight="700">PDF</text></svg>'],
+			    ['loom','Loom','<svg width="20" height="20" viewBox="0 0 20 20"><g stroke="#625df5" stroke-width="1.8"><path d="M10 2.5v15M2.5 10h15M4.7 4.7l10.6 10.6M15.3 4.7 4.7 15.3M6.2 3.1l7.6 13.8M16.9 6.2 3.1 13.8"/></g><circle cx="10" cy="10" r="2.6" fill="#fff" stroke="none"/></svg>'],
+			    ['typeform','Typeform','<span class="ic-sq wht"><span style="width:14px;height:14px;border-radius:50%;background:#1c1c1e;color:#fff;display:grid;place-items:center;font-size:9px;font-weight:700">T</span></span>'],
+			    ['codepen','CodePen','<span class="ic-sq wht"><svg width="14" height="14" viewBox="0 0 18 18" stroke="#1c1c1e" stroke-width="1.5"><path d="M9 2 15.5 6.3v5.4L9 16l-6.5-4.3V6.3zm0 0v4.3M9 16v-4.3M2.5 6.3 9 10.6l6.5-4.3M2.5 11.7 9 7.4l6.5 4.3"/></svg></span>'],
+			    ['replit','Replit','<svg width="18" height="20" viewBox="0 0 18 20"><rect x="3" y="2" width="6" height="5" rx="1.2" fill="#f26207" stroke="none"/><rect x="9" y="7" width="6" height="5" rx="1.2" fill="#f26207" stroke="none"/><rect x="3" y="12" width="6" height="5" rx="1.2" fill="#f26207" stroke="none"/></svg>'],
+			    ['hex','Hex','<span class="ic-sq dark">HEX</span>'],
+			    ['deepnote','Deepnote','<span class="ic-sq wht"><svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 4h6a5 5 0 0 1 0 10H4V9h5a2 2 0 1 0 0-4H4z" fill="#2563eb" stroke="none"/></svg></span>'],
+			    ['slack','Slack','<svg width="19" height="19" viewBox="0 0 20 20"><rect x="8.5" y="2" width="2.4" height="6.2" rx="1.2" fill="#36c5f0" stroke="none"/><rect x="11.8" y="8.5" width="6.2" height="2.4" rx="1.2" fill="#2eb67d" stroke="none"/><rect x="9.1" y="11.8" width="2.4" height="6.2" rx="1.2" fill="#ecb22e" stroke="none"/><rect x="2" y="9.1" width="6.2" height="2.4" rx="1.2" fill="#e01e5a" stroke="none"/></svg>'],
+			    ['trello','Trello','<span class="ic-sq wht"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2.5" fill="#0079bf" stroke="none"/><rect x="3.5" y="3.5" width="3.5" height="8" rx=".8" fill="#fff" stroke="none"/><rect x="9" y="3.5" width="3.5" height="5" rx=".8" fill="#fff" stroke="none"/></svg></span>'],
+			    ['pitch','Pitch','<span class="ic-sq purple">P</span>'],
+			    ['onedrive','OneDrive','<svg width="20" height="16" viewBox="0 0 24 18"><path d="M8.5 5.5A5 5 0 0 1 17.8 7a3.8 3.8 0 0 1 .7 7.5H6.2a4.2 4.2 0 0 1-.4-8.3 5 5 0 0 1 2.7-.7Z" fill="#28a8ea" stroke="none"/><path d="M11 9.5h7.5a3.8 3.8 0 0 1 .2 5H6.2a4.2 4.2 0 0 1-.4-4.2Z" fill="#0364b8" stroke="none"/></svg>']
+			  ]]
+			];
+			ADD_SECTIONS.forEach(([label,list])=>{
+			  const sec=document.createElement('div');
+			  sec.className='add-sec';sec.textContent=label;
+			  addGrid.appendChild(sec);
+			  list.forEach(([id,title,icon])=>{
+			    const btn=document.createElement('button');
+			    btn.type='button';btn.className='add-tile';btn.dataset.add=id;
+			    btn.innerHTML='<span class="add-ic" aria-hidden="true">'+icon+'</span><span>'+title+'</span>';
+			    addGrid.appendChild(btn);
+			  });
+			});
+			function positionLineMenu(){
+			  if(!lineMenu||lineMenu.hidden)return;
+			  const bar=toolbar.getBoundingClientRect();
+			  if(!bar.height)return;
+			  const h=lineMenu.offsetHeight||58;
+			  lineMenu.style.top=Math.max(8,bar.top-h-8)+'px';
+			}
+			function closeLineMenu(){if(lineMenu)lineMenu.hidden=true;}
+			function openLineMenu(){
+			  closeCommands();closeAddMenu(false);
+			  lineMenu.hidden=false;
+			  positionLineMenu();
+			}
+			function closeAddMenu(refocus){
+			  const wasOpen=!addPanel.hidden||document.body.classList.contains('adding');
+			  if(!wasOpen)return;
+			  addPanel.hidden=true;
+			  addPanel.classList.remove('slide-in');
+			  document.body.classList.remove('adding');
+			  document.body.style.paddingBottom='';
+			  if(addBtn)addBtn.setAttribute('aria-expanded','false');
+			  if(refocus){
+			    const savedInfo=addSaved;
+			    const f=savedInfo&&savedInfo.field&&savedInfo.field.isConnected?savedInfo.field:bodyField;
+			    if(f){
+			      f.focus({preventScroll:true});
+			      if(savedInfo&&typeof savedInfo.start==='number')f.setSelectionRange(savedInfo.start,savedInfo.end);
+			      if(savedInfo&&typeof savedInfo.page==='number')main.scrollTop=savedInfo.page;
+			    }
+			  }
+			  addSaved=null;
+			}
+			function openAddPanel(){
+			  closeCommands();closeLineMenu();
+			  const kbOpen=isSoftKeyboardVisible();
+			  const curKb=isTouchDevice()&&kbOpen&&viewport?Math.max(0,Math.round(baseViewportH-viewport.height)):0;
+			  if(curKb>120)lastKeyboardH=curKb;
+			  document.body.style.setProperty('--kb-h',lastKeyboardH+'px');
+			  const f=isBody(document.activeElement)?document.activeElement:bodyField;
+			  addSaved={field:f,start:f?f.selectionStart:0,end:f?f.selectionEnd:0,page:main.scrollTop};
+			  const b=f?f.closest('.block'):null;
+			  document.body.classList.add('adding');
+			  addPanel.classList.toggle('slide-in',curKb<=20);
+			  addPanel.hidden=false;
+			  addPanel.scrollTop=0;
+			  if(addBtn)addBtn.setAttribute('aria-expanded','true');
+			  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+			  updateKeyboard();
+			  if(b)b.scrollIntoView({block:'nearest'});
+			}
+			const viewport=window.visualViewport;
+			let editing=false,keepToolbarUntil=0;
+			const isTouchDevice=()=>window.matchMedia('(pointer: coarse)').matches&&navigator.maxTouchPoints>0;
+			let lastWidth=window.innerWidth,baseViewportH=Math.max(viewport?viewport.height:window.innerHeight,window.innerHeight);
+			function isSoftKeyboardVisible(){
+			  if(!viewport)return false;
+			  const w=window.innerWidth;
+			  if(Math.abs(w-lastWidth)>40){lastWidth=w;baseViewportH=Math.max(viewport.height,window.innerHeight);}
+			  else{const h=Math.max(viewport.height,window.innerHeight);if(h>baseViewportH)baseViewportH=h;}
+			  return (baseViewportH-viewport.height)>120;
+			}
+			function updateKeyboard(){
+			  const field=document.activeElement;
+			  const focused=field===titleField||isBody(field);
+			  const kbVisible=isSoftKeyboardVisible();
+			  const softOpen=!isTouchDevice()||kbVisible;
+			  const isAdding=document.body.classList.contains('adding');
+			  if(!focused&&softOpen&&!isAdding&&Date.now()<keepToolbarUntil&&!document.body.classList.contains('selecting')&&!document.body.classList.contains('formatting'))return;
+			  editing=focused&&softOpen;
+			  const bodyEditing=isBody(field)&&editing;
+			  const bodyBarOpen=bodyEditing||isAdding;
+			  const isDiv=bodyEditing&&isDivider(field.closest('.block'));
+			  const hasBlockText=bodyEditing&&!isDiv&&field.value.trim().length>0;
+			  const curKb=isTouchDevice()&&kbVisible&&viewport?Math.max(0,Math.round(baseViewportH-viewport.height)):0;
+			  if(curKb>120)lastKeyboardH=curKb;
+			  document.body.style.setProperty('--kb-h',lastKeyboardH+'px');
+			  document.body.style.paddingBottom=isAdding?Math.max(0,lastKeyboardH-curKb)+'px':'';
+			  toolbar.hidden=!editing&&!isAdding;
+			  document.body.classList.toggle('keyboard-open',editing);
+			  document.body.classList.toggle('body-editing',bodyEditing);
+			  document.querySelectorAll('.expanded').forEach(el=>el.hidden=!bodyBarOpen);
+			  document.getElementById('line').hidden=!bodyBarOpen||(hasBlockText&&!isAdding);
+			  document.getElementById('add').hidden=!bodyBarOpen||(hasBlockText&&!isAdding);
+			  document.getElementById('enterSubpage').hidden=!hasBlockText||isAdding;
+			  document.getElementById('addSlot').hidden=!hasBlockText||isAdding;
+			  document.getElementById('spacer').hidden=bodyBarOpen;
+			  if(addBtn)addBtn.setAttribute('aria-expanded',isAdding?'true':'false');
+			  if(bodyEditing)placeHandle(field);
+			  if((!editing||hasBlockText)&&!isAdding){
+			    const lm=document.getElementById('lineMenu');
+			    if(lm&&!lm.hidden)closeLineMenu();
+			  }
+			  if(!editing){const m=document.getElementById('commandMenu');if(m&&!m.hidden)closeCommands();}
+			  if(viewport){
+			    document.body.style.setProperty('--visible-height',viewport.height+'px');
+			    document.body.style.setProperty('--visible-top',(kbVisible?Math.max(0,viewport.offsetTop):0)+'px');
+			  }
+			  if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+			  if(typeof positionLineMenu==='function')positionLineMenu();
+			}
+			window.addEventListener('scroll',()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0);},{passive:true});
+			let touchStartY=0;
+			document.addEventListener('touchstart',e=>{if(e.touches.length===1)touchStartY=e.touches[0].clientY;},{passive:true});
+			document.addEventListener('touchmove',e=>{
+			  if(e.defaultPrevented||e.touches.length!==1)return;
+			  const target=e.target instanceof Element?e.target:null;
+			  if(!target)return;
+			  if(target.closest('textarea')&&document.activeElement===target.closest('textarea'))return;
+			  const scroller=target.closest('main, #addPanel, #commandMenu');
+			  if(!scroller){e.preventDefault();return;}
+			  const maxScroll=scroller.scrollHeight-scroller.clientHeight;
+			  if(maxScroll<=1){e.preventDefault();return;}
+			  const dy=e.touches[0].clientY-touchStartY;
+			  if((scroller.scrollTop<=0&&dy>0)||(scroller.scrollTop>=maxScroll-1&&dy<0))e.preventDefault();
+			},{passive:false});
+			[titleField].forEach(el=>{
+			  el.addEventListener('focus',updateKeyboard);
+			  el.addEventListener('blur',()=>requestAnimationFrame(updateKeyboard));
+			});
+			// Keep toolbar controls attached to the keyboard without stealing text focus.
+			let keepToolbarTimer=0;
+			toolbar.addEventListener('pointerdown',e=>{
+			  if(!e.target.closest('button'))return;
+			  e.preventDefault();
+			  if(editing){keepToolbarUntil=Date.now()+450;clearTimeout(keepToolbarTimer);keepToolbarTimer=setTimeout(updateKeyboard,460);}
+			});
+			toolbar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+			if(viewport){viewport.addEventListener('resize',updateKeyboard);viewport.addEventListener('scroll',updateKeyboard)}
+			window.addEventListener('resize',updateKeyboard);
+			updateKeyboard();
+			function resizeTitle(){titleField.style.height='auto';titleField.style.height=titleField.scrollHeight+'px'}
+			function fitAll(){resizeTitle();blocks.querySelectorAll('.text').forEach(fitText);}
+			const subpageCrumb=document.getElementById('subpageCrumb');
+			const crumbTitle=subpageCrumb.querySelector('.crumb-title');
+			const crumbPath=subpageCrumb.querySelector('.crumb-path');
+			function updateBreadcrumb(){
+			  const inSub=pageStack.length>0;
+			  subpageCrumb.hidden=!inSub;
+			  if(!inSub)return;
+			  crumbTitle.textContent=titleField.value.trim()||'Page Title';
+			  crumbPath.innerHTML='';
+			  const root=document.createElement('span');
+			  root.className='crumb-root';
+			  root.innerHTML='<svg class="crumb-folder" viewBox="0 0 16 14" stroke-width="1.5" aria-hidden="true"><path d="M1.25 3.25A1.5 1.5 0 0 1 2.75 1.75h3.1l1.4 1.75h6A1.5 1.5 0 0 1 14.75 5v6.25a1.5 1.5 0 0 1-1.5 1.5H2.75a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M1.25 5.25h13.5"/></svg><span>Unsorted</span>';
+			  crumbPath.appendChild(root);
+			  pageStack.forEach(s=>{
+			    const sep=document.createElement('span');
+			    sep.innerHTML='<svg class="crumb-sep" viewBox="0 0 7 11" stroke-width="1.5" aria-hidden="true"><path d="M1.5 1.5 5.5 5.5l-4 4"/></svg>';
+			    crumbPath.appendChild(sep.firstElementChild);
+			    const seg=document.createElement('span');
+			    seg.className='crumb-seg';
+			    seg.textContent=s.parentData.title.trim()||'Page Title';
+			    crumbPath.appendChild(seg);
+			  });
+			}
+			let manualTitle=false,autoTitleTimer=0,autoTitleReq=0,lastAutoContent='',currentPageId=1;
+			function getPageBodyText(){
+			  return [...blocks.children].filter(b=>!isStructural(b)).map(b=>b.querySelector('.text').value.trim()).filter(Boolean).join('\n');
+			}
+			function clearAutoTitleTimer(){if(autoTitleTimer){clearTimeout(autoTitleTimer);autoTitleTimer=0;}}
+			async function requestAutoTitle(text,opts){
+			  const immediate=opts&&opts.immediate;
+			  const minLen=immediate?3:12;
+			  const trimmed=text.trim();
+			  if(trimmed.length<minLen||titleField.value.trim()||manualTitle)return;
+			  if(trimmed===lastAutoContent)return;
+			  const reqId=++autoTitleReq;
+			  const pageId=currentPageId;
+			  lastAutoContent=trimmed;
+			  try{
+			    const res=await fetch('/api/title',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:trimmed})});
+			    if(!res.ok){
+			      if(reqId===autoTitleReq&&pageId===currentPageId)lastAutoContent='';
+			      return;
+			    }
+			    const data=await res.json();
+			    const generated=typeof data.title==='string'?data.title.trim():'';
+			    if(!generated)return;
+			    if(reqId!==autoTitleReq||pageId!==currentPageId||titleField.value.trim()||manualTitle)return;
+			    titleField.value=generated;
+			    sync();
+			  }catch(_){
+			    if(reqId===autoTitleReq&&pageId===currentPageId)lastAutoContent='';
+			  }
+			}
+			async function requestSubpageTitle(subData,parentEntry,parentPageId){
+			  const text=(subData.blocks||[]).map(b=>(b.value||'').trim()).filter(Boolean).join('\n');
+			  if(text.length<3||subData.title.trim()||subData.manualTitle)return;
+			  try{
+			    const res=await fetch('/api/title',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:text})});
+			    if(!res.ok)return;
+			    const data=await res.json();
+			    const generated=typeof data.title==='string'?data.title.trim():'';
+			    if(!generated||subData.title.trim()||subData.manualTitle)return;
+			    subData.title=generated;
+			    const parentBlockData=parentEntry.parentData.blocks[parentEntry.pageIndex];
+			    if(parentBlockData){parentBlockData.value=generated;parentBlockData.page=subData;}
+			    if(currentPageId===parentPageId){
+			      const el=blocks.children[parentEntry.pageIndex];
+			      if(el&&(el.dataset.type==='page'||el.classList.contains('has-subpage'))){
+			        const field=el.querySelector('.text');
+			        if(field&&!field.value.trim()){field.value=generated;sync();}
+			      }
+			    }
+			  }catch(_){}
+			}
+			function scheduleAutoTitle(immediate){
+			  clearAutoTitleTimer();
+			  const text=getPageBodyText();
+			  const minLen=immediate?3:12;
+			  if(text.length<minLen||titleField.value.trim()||manualTitle)return;
+			  if(immediate){requestAutoTitle(text,{immediate:true});return;}
+			  autoTitleTimer=setTimeout(()=>{autoTitleTimer=0;requestAutoTitle(getPageBodyText(),{immediate:false});},1400);
+			}
+			function serializeCurrentPage(){
+			  return {
+			    title:titleField.value,
+			    manualTitle,
+			    blocks:[...blocks.children].map(b=>({
+			      type:b.dataset.type,
+			      divider:b.dataset.divider||null,
+			      value:b.querySelector('.text').value,
+			      page:pageDataMap.get(b)||null
+			    }))
+			  };
+			}
+			function loadPage(data){
+			  clearAutoTitleTimer();
+			  autoTitleReq++;
+			  currentPageId++;
+			  lastAutoContent='';
+			  manualTitle=!!data.manualTitle;
+			  titleField.value=data.title;
+			  blocks.innerHTML='';
+			  const list=data.blocks&&data.blocks.length?data.blocks:[{type:'body',divider:null,value:'',page:null}];
+			  list.forEach(item=>{
+			    const el=makeBlock(item.type,item.value);
+			    if(item.type==='divider')setType(el,'divider',item.divider);
+			    if(item.page){
+			      pageDataMap.set(el,item.page);
+			      el.classList.add('has-subpage');
+			    }
+			    updateBlockPreview(el,item.page);
+			    blocks.appendChild(el);
+			  });
+			  bodyField=getEditableField();
+			  bodyField.id='bodyText';
+			  active=titleField;
+			  main.scrollTop=0;
+			  updateBreadcrumb();
+			  sync();
+			}
+			function openSubpage(pageBlock,fromToolbar){
+			  if(!pageBlock)return;
+			  const isPage=pageBlock.dataset.type==='page';
+			  const hasSub=pageBlock.classList.contains('has-subpage');
+			  if(!fromToolbar&&!isPage&&!hasSub)return;
+			  closeCommands();closeLineMenu();closeAddMenu();
+			  if(document.body.classList.contains('selecting'))closeSelect();
+			  const parentData=serializeCurrentPage();
+			  const pageIndex=[...blocks.children].indexOf(pageBlock);
+			  const blockTitle=pageBlock.querySelector('.text').value;
+			  const existing=pageDataMap.get(pageBlock);
+			  const subData=existing||{title:blockTitle,manualTitle:!!blockTitle.trim(),blocks:[{type:'body',value:'',page:null}]};
+			  subData.title=blockTitle;
+			  if(blockTitle.trim())subData.manualTitle=true;
+			  pageDataMap.set(pageBlock,subData);
+			  pageBlock.classList.add('has-subpage');
+			  if(parentData.blocks[pageIndex])parentData.blocks[pageIndex].page=subData;
+			  pageStack.push({parentData,pageIndex});
+			  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+			  loadPage(subData);
+			  updateKeyboard();
+			}
+			function closeSubpage(){
+			  if(pageStack.length===0){scheduleAutoTitle(true);active.blur();updateKeyboard();return;}
+			  closeCommands();closeLineMenu();closeAddMenu();
+			  if(document.body.classList.contains('selecting'))closeSelect();
+			  const currentSub=serializeCurrentPage();
+			  const entry=pageStack.pop();
+			  const parentBlock=entry.parentData.blocks[entry.pageIndex];
+			  if(parentBlock){
+			    parentBlock.value=currentSub.title;
+			    parentBlock.page=currentSub;
+			  }
+			  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+			  loadPage(entry.parentData);
+			  updateKeyboard();
+			  if(!currentSub.title.trim()&&!currentSub.manualTitle)requestSubpageTitle(currentSub,entry,currentPageId);
+			}
+function layoutSectionCards(){
+ const list=[...blocks.children];
+ const hasBreaks=list.some(isPageBreak);
+ const titleAlone=hasBreaks&&list.length>0&&isPageBreak(list[0]);
+ document.documentElement.classList.toggle('has-pagebreaks',hasBreaks);
+ document.body.classList.toggle('has-pagebreaks',hasBreaks);
+ editor.classList.toggle('has-pagebreaks',hasBreaks);
+ editor.classList.toggle('title-alone',titleAlone);
+ sectionCards.hidden=!hasBreaks;
+ sectionCards.innerHTML='';
+ if(!hasBreaks)return;
+ const surfRect=pageSurface.getBoundingClientRect();
+ const titleRect=titleField.getBoundingClientRect();
+ const groups=[{blocks:[]}];
+ for(const b of list){
+  if(isPageBreak(b))groups.push({blocks:[]});
+  else groups[groups.length-1].blocks.push(b);
+ }
+ groups.forEach((sec,idx)=>{
+  let top=0,bottom=0;
+  if(idx===0){
+   top=0;
+   if(sec.blocks.length){
+    const last=sec.blocks[sec.blocks.length-1];
+    bottom=last.getBoundingClientRect().bottom-surfRect.top+22;
+   }else{
+    bottom=titleRect.bottom-surfRect.top+24;
+   }
+  }else{
+   if(!sec.blocks.length)return;
+   const first=sec.blocks[0],last=sec.blocks[sec.blocks.length-1];
+   top=first.getBoundingClientRect().top-surfRect.top-22;
+   bottom=last.getBoundingClientRect().bottom-surfRect.top+22;
+  }
+  const card=document.createElement('div');
+  card.className='section-card';
+  card.style.top=Math.round(top)+'px';
+  card.style.height=Math.max(66,Math.round(bottom-top))+'px';
+  sectionCards.appendChild(card);
+ });
+}
+function sync(){editor.hidden=false;updateBreadcrumb();fitAll();layoutSectionCards();updateKeyboard();}
+			// Backstop for keyboards whose line break cannot be cancelled: remove it, then move on.
+titleField.addEventListener('input',e=>{if((e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')&&titleField.value.includes('\n')){titleField.value=titleField.value.replace(/\n/g,'');sync();bodyField.focus({preventScroll:true});}});
+titleField.addEventListener('input',()=>{manualTitle=titleField.value.trim().length>0;autoTitleReq++;clearAutoTitleTimer();if(!manualTitle)lastAutoContent='';sync();});
+						titleField.addEventListener('focus',()=>{active=titleField;closeAddMenu(false);updateKeyboard();});
+editor.addEventListener('focusin',e=>{if(!isBody(e.target))return;closeAddMenu(false);if(e.target!==bodyField)closeCommands();bodyField=active=e.target;updateKeyboard();});
+editor.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboard));
+			// Enter in the title never adds a line; it moves the cursor to the main section.
+// Phone keyboards may report Shift with Enter, or send only beforeinput, so both are handled.
+function leaveTitle(e){e.preventDefault();bodyField.focus({preventScroll:true});}
+titleField.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)leaveTitle(e)});
+titleField.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')leaveTitle(e)});
+			document.getElementById('enterSubpage').onclick=()=>{keepToolbarUntil=0;closeAddMenu(false);if(isBody(bodyField))openSubpage(bodyField.closest('.block'),true);};
+			document.getElementById('hide').onclick=()=>{keepToolbarUntil=0;closeAddMenu(false);scheduleAutoTitle(true);active.blur();updateKeyboard();};
+			document.getElementById('confirm').onclick=()=>{keepToolbarUntil=0;closeAddMenu(false);scheduleAutoTitle(true);active.blur();updateKeyboard();};
+			document.getElementById('back').onclick=()=>{keepToolbarUntil=0;closeSubpage();};
+			document.getElementById('paste').onclick=async()=>{keepToolbarUntil=0;closeAddMenu(true);try{const t=await navigator.clipboard.readText();if(isBody(active)&&isDivider(active.closest('.block'))){const next=makeBlock('body','');active.closest('.block').after(next);bodyField=active=next.querySelector('.text');}active.focus({preventScroll:true});active.setRangeText(t,active.selectionStart,active.selectionEnd,'end');if(isBody(active))splitLines(active);sync()}catch(e){active.focus({preventScroll:true})}};
+			const menu=document.getElementById('commandMenu');
+			const write=document.getElementById('write');
+			let slashStart=-1;
+const main=document.querySelector('main');
+const scrollRoom=document.createElement('div');
+			function closeCommands(){menu.hidden=true;scrollRoom.remove();write.setAttribute('aria-expanded','false');slashStart=-1;}
+			function caretRect(field,index){
+			 const r=field.getBoundingClientRect(), style=getComputedStyle(field), mirror=document.createElement('div');
+			 for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','padding','boxSizing','border','wordSpacing','tabSize'])mirror.style[k]=style[k];
+			 Object.assign(mirror.style,{position:'fixed',visibility:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',width:r.width+'px',left:r.left+'px',top:r.top-field.scrollTop+'px'});
+			 mirror.textContent=field.value.slice(0,index);const mark=document.createElement('span');mark.textContent='\u200b';mirror.appendChild(mark);document.body.appendChild(mirror);const rect=mark.getBoundingClientRect();mirror.remove();return rect;
+			}
+			// Sizes measured from the user's screenshots: four 42px commands, directly under the "/".
+const MENU_HEIGHT=182,MENU_WIDTH=291,MENU_GAP=6;
+// The visible box of the "/" itself: the menu grows out of it and stays joined to it.
+function slashRect(){
+ const a=caretRect(bodyField,slashStart),b=caretRect(bodyField,slashStart+1);
+ const width=b.top===a.top&&b.left>a.left?b.left-a.left:8;
+ return {x:a.left+width/2,top:a.top,bottom:a.bottom};
+}
+function visibleArea(){
+ const v=viewport,left=v?v.offsetLeft:0,top=v?v.offsetTop:0;
+ const width=v?v.width:window.innerWidth,height=v?v.height:window.innerHeight;
+ const bar=toolbar.getBoundingClientRect();
+ return {left,right:left+width,top,bottom:bar.height?Math.min(top+height,bar.top):top+height};
+}
+// Scroll the text so the "/" line is in view with enough room beside it for the menu.
+function revealSlash(){
+ let r=slashRect();
+ const field=bodyField.getBoundingClientRect();
+ if(r.bottom>field.bottom)bodyField.scrollTop+=r.bottom-field.bottom;
+ else if(r.top<field.top)bodyField.scrollTop-=field.top-r.top;
+ r=slashRect();
+ const area=visibleArea(),box=main.getBoundingClientRect(),need=MENU_HEIGHT+MENU_GAP+10;
+ const hiddenLine=r.top<box.top||r.bottom>Math.min(box.bottom,area.bottom);
+ const cramped=area.bottom-r.bottom<need;
+ if(hiddenLine||cramped){
+  scrollRoom.style.height=main.clientHeight+'px';
+  main.appendChild(scrollRoom);
+  main.scrollTop+=r.top-box.top-8;
+ }
+}
+function positionCommands(){
+ if(menu.hidden)return;
+ const r=slashRect(),area=visibleArea(),margin=10,gap=MENU_GAP;
+ const below=Math.max(0,area.bottom-r.bottom-gap-margin);
+ const above=Math.max(0,r.top-area.top-gap-margin);
+ const full=Math.min(MENU_HEIGHT,items.filter(i=>!i.hidden).length*42+14);
+ const down=below>=Math.min(full,90)||below>=above;
+ menu.style.maxHeight=Math.min(full,down?below:above)+'px';
+ menu.style.width=Math.min(MENU_WIDTH,area.right-area.left-2*margin)+'px';
+ const w=menu.offsetWidth,h=menu.offsetHeight;
+ const left=Math.max(area.left+margin,Math.min(r.x-8,area.right-w-margin));
+ const top=down?r.bottom+gap:r.top-gap-h;
+ menu.style.left=left+'px';
+ menu.style.top=top+'px';
+ menu.style.transformOrigin=Math.max(0,r.x-left)+'px '+(down?'0px':h+'px');
+ menu.dataset.side=down?'below':'above';
+ // Hide the menu only while the "/" itself is scrolled out of sight.
+ const box=main.getBoundingClientRect();
+ const seen=r.bottom>box.top&&r.top<Math.min(box.bottom,area.bottom);
+ menu.style.visibility=seen?'':'hidden';
+}
+// Whatever follows the "/" searches the commands. Spaces in names are ignored, so "textst" finds Text Style.
+const items=[...menu.querySelectorAll('button')];
+function commandQuery(){return bodyField.value.slice(slashStart+1,bodyField.selectionStart);}
+function filterCommands(){
+ const q=commandQuery().toLowerCase();
+ let first=null;
+ items.forEach(item=>{item.hidden=!item.textContent.replace(/[\s›]/g,'').toLowerCase().includes(q);item.classList.remove('active');if(!item.hidden&&!first)first=item;});
+ if(first)first.classList.add('active');
+ menu.classList.toggle('no-match',!first);
+ menu.scrollTop=0;
+}
+function showCommands(){closeLineMenu();closeAddMenu(false);menu.hidden=false;write.setAttribute('aria-expanded','true');filterCommands();revealSlash();positionCommands();}
+function openCommands(){
+			 if(active!==bodyField){if(editor.hidden)return;bodyField.focus({preventScroll:true});}
+			 const curBlock=bodyField.closest('.block');
+			 if(isDivider(curBlock)){
+			   const next=makeBlock('body','');
+			   curBlock.after(next);
+			   bodyField=active=next.querySelector('.text');
+			   bodyField.focus({preventScroll:true});
+			 }
+			 const start=bodyField.selectionStart,end=bodyField.selectionEnd;
+			 bodyField.setRangeText('/',start,end,'end');slashStart=start;sync();showCommands();
+			}
+			// The icon switches: with the menu open it removes the "/" it created, together with the menu.
+function removeSlash(){
+ if(bodyField.value[slashStart]==='/')bodyField.setRangeText('',slashStart,Math.max(bodyField.selectionStart,slashStart+1),'end');
+ closeCommands();sync();
+}
+write.addEventListener('click',()=>{keepToolbarUntil=0;if(document.body.classList.contains('adding'))closeAddMenu(true);if(!menu.hidden){removeSlash();return;}openCommands();});
+// Choosing a command uses up the "/" and the search text; the commands themselves are not yet specified.
+menu.addEventListener('click',e=>{if(e.target.closest('button'))removeSlash();});
+			menu.addEventListener('mousedown',e=>e.preventDefault());
+						function focusAt(field,pos){field.focus({preventScroll:true});field.setSelectionRange(pos,pos);}
+// Pasted or uncancelled line breaks become separate blocks.
+function splitLines(field){
+ if(!field.value.includes('\n'))return false;
+ closeCommands();
+ const caret=field.value.slice(0,field.selectionStart).split('\n');
+ const [head,...rest]=field.value.split('\n');field.value=head;
+ let last=field.closest('.block');const made=[field];
+ rest.forEach(line=>{const next=makeBlock('body',line);last.after(next);last=next;made.push(next.querySelector('.text'));});
+ sync();focusAt(made[caret.length-1],caret[caret.length-1].length);return true;
+}
+// Enter starts a new block with the text after the cursor.
+function newBlock(e){
+ e.preventDefault();closeCommands();
+ const curBlock=bodyField.closest('.block');
+ const rest=isDivider(curBlock)?'':bodyField.value.slice(bodyField.selectionEnd);
+ if(!isDivider(curBlock))bodyField.value=bodyField.value.slice(0,bodyField.selectionStart);
+ const next=makeBlock('body',rest);curBlock.after(next);sync();focusAt(next.querySelector('.text'),0);
+}
+// Backspace at the start of a block joins it to the one above.
+function joinUp(e){
+ const block=bodyField.closest('.block'),above=block.previousElementSibling;
+ if(isDivider(block)){
+  e.preventDefault();closeCommands();closeLineMenu();
+  const next=block.nextElementSibling;
+  if(above){
+   block.remove();sync();
+   if(!isPageBreak(above)){const f=above.querySelector('.text');focusAt(f,f.value.length);}
+   else if(next&&!isPageBreak(next)){focusAt(next.querySelector('.text'),0);}
+   else{const b=makeBlock('body','');above.after(b);sync();focusAt(b.querySelector('.text'),0);}
+  }else if(next&&!isPageBreak(next)){
+   block.remove();sync();focusAt(next.querySelector('.text'),0);
+  }else{
+   setType(block,'body');sync();focusAt(block.querySelector('.text'),0);
+  }
+  return;
+ }
+ if(bodyField.selectionStart!==0||bodyField.selectionEnd!==0)return;
+ if(!above){if(block.dataset.type!=='body'){e.preventDefault();setType(block,'body');sync();}return;}
+ if(isStructural(above)){
+  e.preventDefault();closeCommands();closeLineMenu();
+  above.remove();sync();return;
+ }
+ e.preventDefault();closeCommands();
+ const field=above.querySelector('.text'),pos=field.value.length;field.value+=bodyField.value;
+ focusAt(field,pos);block.remove();sync();
+}
+editor.addEventListener('keydown',e=>{
+ if(!isBody(e.target)||e.isComposing)return;
+ if(e.key==='Escape'){closeCommands();closeLineMenu();closeAddMenu();}
+ else if(e.key==='Enter')newBlock(e);
+ else if(e.key==='Backspace')joinUp(e);
+});
+editor.addEventListener('beforeinput',e=>{if(isBody(e.target)&&(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'))newBlock(e);});
+// A typed "/" at the start of a line or after a space is a command, the same as the icon's.
+// While open, typing searches. A space means the "/" was only text; deleting it closes the menu.
+editor.addEventListener('input',e=>{
+ if(!isBody(e.target))return;
+ bodyField=e.target;
+ closeLineMenu();closeAddMenu();
+ const block=bodyField.closest('.block');
+ if(isDivider(block)){
+  const val=bodyField.value;
+  bodyField.value='';
+  const next=makeBlock('body',val);
+  block.after(next);
+  bodyField=active=next.querySelector('.text');
+  if(!splitLines(bodyField)){sync();focusAt(bodyField,bodyField.value.length);}
+  scheduleAutoTitle(false);
+  if(val==='/'){slashStart=0;showCommands();}
+  return;
+ }
+ if(splitLines(bodyField)){scheduleAutoTitle(false);return;}
+ sync();
+ scheduleAutoTitle(false);
+ const caret=bodyField.selectionStart;
+ if(menu.hidden){
+  if(e.inputType==='insertText'&&e.data&&e.data.endsWith('/')&&(caret===1||/\s/.test(bodyField.value[caret-2]))){slashStart=caret-1;showCommands();}
+  return;
+ }
+ if(bodyField.value[slashStart]!=='/'||caret<=slashStart||/\s/.test(commandQuery())){closeCommands();return;}
+ filterCommands();positionCommands();
+});
+// Horizontal line toolbar picker: 3 line styles + middle page break + 2 more line styles.
+function insertDivider(style){
+ if(!isBody(bodyField))return;
+ const block=bodyField.closest('.block');
+ setType(block,'divider',style);
+ closeLineMenu();
+ bodyField=block.querySelector('.text');
+ sync();
+ focusAt(bodyField,0);
+ updateKeyboard();
+}
+function insertPageBreak(){
+ if(!isBody(bodyField))return;
+ const block=bodyField.closest('.block');
+ const prev=block.previousElementSibling;
+ if(prev&&prev.dataset.type==='pagebreak')block.before(makeBlock('body',''));
+ setType(block,'pagebreak');
+ let next=block.nextElementSibling;
+ if(!next||next.dataset.type==='pagebreak'){
+  next=makeBlock('body','');
+  block.after(next);
+ }
+ closeLineMenu();
+ bodyField=next.querySelector('.text');
+ sync();
+ focusAt(bodyField,0);
+ updateKeyboard();
+}
+lineBtn.addEventListener('click',()=>{
+ keepToolbarUntil=0;
+ if(document.body.classList.contains('adding'))closeAddMenu(true);
+ if(isBody(bodyField)&&document.activeElement!==bodyField)bodyField.focus({preventScroll:true});
+ if(lineMenu.hidden)openLineMenu();else closeLineMenu();
+ updateKeyboard();
+});
+lineMenu.addEventListener('pointerdown',e=>{e.preventDefault();if(editing)keepToolbarUntil=Date.now()+450;});
+lineMenu.addEventListener('mousedown',e=>e.preventDefault());
+lineMenu.addEventListener('click',e=>{
+ keepToolbarUntil=0;
+ const btn=e.target.closest('button');
+ if(!btn)return;
+ if(btn.dataset.kind==='pagebreak')insertPageBreak();
+ else if(btn.dataset.kind==='divider')insertDivider(btn.dataset.style);
+});
+addBtn.addEventListener('click',()=>{
+ keepToolbarUntil=0;
+ if(addPanel.hidden)openAddPanel();else{closeAddMenu(true);updateKeyboard();}
+});
+addPanel.addEventListener('click',e=>{
+ keepToolbarUntil=0;
+ if(e.target.closest('.add-tile')){closeAddMenu(true);updateKeyboard();}
+});
+// A tap outside closes the menu/panel cleanly.
+let keepKeyboard=false;
+document.addEventListener('pointerdown',e=>{
+ keepKeyboard=false;
+ if(!lineMenu.hidden&&!lineMenu.contains(e.target)&&!lineBtn.contains(e.target)){keepKeyboard=e.target!==titleField&&!isBody(e.target);closeLineMenu();}
+ if(!addPanel.hidden&&!addPanel.contains(e.target)&&!toolbar.contains(e.target)){
+  if(e.target!==titleField&&!isBody(e.target)){closeAddMenu(false);updateKeyboard();}
+ }
+ if(!menu.hidden&&!menu.contains(e.target)&&!write.contains(e.target)){keepKeyboard=e.target!==titleField&&!isBody(e.target);closeCommands();}
+});
+document.addEventListener('mousedown',e=>{if(keepKeyboard)e.preventDefault();keepKeyboard=false;});
+			editor.addEventListener('focusout',()=>{setTimeout(()=>{if(document.activeElement!==bodyField&&!menu.contains(document.activeElement))closeCommands()},0)});
+			function refit(){if(!menu.hidden){revealSlash();positionCommands();}positionLineMenu();}
+window.addEventListener('resize',refit);
+if(viewport){viewport.addEventListener('resize',refit);viewport.addEventListener('scroll',positionCommands);}
+			document.querySelector('main').addEventListener('scroll',positionCommands,{passive:true});
+			window.addEventListener('resize',()=>{fitAll();layoutSectionCards();});sync();
+// The whole page is free: a tap on empty space puts the cursor on that line, as its own block.
+let menuWasOpen=false,lineMenuWasOpen=false,addMenuWasOpen=false,handleWasDown=false;
+document.addEventListener('pointerdown',()=>{menuWasOpen=!menu.hidden;lineMenuWasOpen=!lineMenu.hidden;addMenuWasOpen=!addPanel.hidden;},true);
+main.addEventListener('mousedown',e=>{if(document.body.classList.contains('selecting')||!e.target.closest('textarea'))e.preventDefault();});
+main.addEventListener('click',e=>{
+ if(document.body.classList.contains('selecting')){
+  if(e.target.closest('.block'))return;
+  const top=blocks.getBoundingClientRect().top;
+  const last=blocks.lastElementChild;
+  if(e.clientY<top||(last&&e.clientY>last.getBoundingClientRect().bottom))closeSelect();
+  return;
+ }
+ if(handleWasDown||menuWasOpen||lineMenuWasOpen||addMenuWasOpen||editor.hidden||e.target.closest('textarea')||e.target.closest('#handle')||e.target.closest('.select-dot')||e.clientY<editor.getBoundingClientRect().top)return;
+ let block=[...blocks.children].find(b=>e.clientY<b.getBoundingClientRect().bottom);
+ if(block&&isStructural(block)){
+  const r=block.getBoundingClientRect();
+  const list=[...blocks.children];
+  const idx=list.indexOf(block);
+  const preferPrev=block.dataset.type==='pagebreak'||e.clientY<r.top+r.height/2;
+  let found=null;
+  if(preferPrev){for(let i=idx-1;i>=0;i--)if(!isStructural(list[i])){found=list[i];break;}}
+  if(!found){for(let i=idx+1;i<list.length;i++)if(!isStructural(list[i])){found=list[i];break;}}
+  if(!found){for(let i=idx-1;i>=0;i--)if(!isStructural(list[i])){found=list[i];break;}}
+  if(!found){found=makeBlock('body','');block.after(found);sync();}
+  block=found;
+ }
+ if(!block){
+  const last=blocks.lastElementChild;
+  if(document.body.classList.contains('has-pagebreaks')&&last&&!isStructural(last)&&!last.querySelector('.text').value&&e.clientY-last.getBoundingClientRect().bottom<=28){
+   block=last;
+  }else{
+   const sample=blocks.querySelector('.block:not([data-type="divider"]):not([data-type="pagebreak"]) .text')||blocks.querySelector('.text');
+   const line=parseFloat(getComputedStyle(sample).lineHeight)||27;
+   const gap=parseFloat(getComputedStyle(blocks).rowGap)||0;
+   const count=Math.floor((e.clientY-last.getBoundingClientRect().bottom)/(line+gap))+1;
+   for(let i=0;i<count;i++){block=makeBlock('body','');blocks.appendChild(block);}
+   sync();
+  }
+ }
+ const field=block.querySelector('.text');
+ focusAt(field,field.value.length);updateKeyboard();
+});
+// When the keyboard arrives, keep the line being edited above it.
+function keepLineInView(){if(isBody(document.activeElement))document.activeElement.closest('.block').scrollIntoView({block:'nearest'});}
+window.addEventListener('resize',keepLineInView);
+if(viewport)viewport.addEventListener('resize',keepLineInView);
+
+// Aa: the keyboard goes away and only the bottom panel shows. A tap outside brings the
+// keyboard back to the same place. The panel's styles apply to the current block.
+const sheet=document.getElementById('formatSheet'),moreSheet=document.getElementById('moreSheet'),backdrop=document.getElementById('formatBackdrop');
+const typeButtons=[...sheet.querySelectorAll('[data-type]'),...moreSheet.querySelectorAll('[data-type]')];
+let saved=null,sheetScale=1,moreScale=1,sheetDrag=null,pendingSheetDismiss=null;
+function applySheetTransform(el,scale,dy=0){
+ el.style.transform=dy>0?'translateY('+dy+'px) scale('+scale+')':'scale('+scale+')';
+}
+function fitSheet(){
+ sheetScale=Math.min(1,(window.innerWidth-26)/367);
+ moreScale=Math.min(1,(window.innerWidth-16)/377);
+ applySheetTransform(sheet,sheetScale,sheetDrag&&sheetDrag.el===sheet?sheetDrag.dy:0);
+ applySheetTransform(moreSheet,moreScale,sheetDrag&&sheetDrag.el===moreSheet?sheetDrag.dy:0);
+ selectBar.style.transform='scale('+Math.min(1,(window.innerWidth-32)/343)+')';
+}
+function showType(){
+ const type=bodyField.closest('.block').dataset.type;
+ typeButtons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===type));
+ sheet.querySelectorAll('.rule').forEach(r=>r.hidden=r.dataset.between.split(' ').includes(type));
+}
+function openFormat(){
+ keepToolbarUntil=0;closeCommands();closeLineMenu();
+ const s=addSaved;closeAddMenu(false);
+ saved=s?{start:s.start,end:s.end,page:s.page}:{start:bodyField.selectionStart,end:bodyField.selectionEnd,page:main.scrollTop};
+ document.body.classList.add('formatting');bodyField.closest('.block').classList.add('current');
+ bodyField.blur();updateKeyboard();moreSheet.hidden=true;sheet.hidden=backdrop.hidden=false;fitAll();layoutSectionCards();fitSheet();showType();
+ bodyField.closest('.block').scrollIntoView({block:'nearest'});
+}
+function closeFormat(){
+ sheetDrag=null;pendingSheetDismiss=null;
+ sheet.hidden=moreSheet.hidden=backdrop.hidden=true;document.body.classList.remove('formatting');
+ applySheetTransform(sheet,sheetScale,0);applySheetTransform(moreSheet,moreScale,0);
+ bodyField.closest('.block').classList.remove('current');fitAll();layoutSectionCards();
+ // Focus inside the tap itself, which phones require before showing the keyboard.
+ bodyField.focus({preventScroll:true});bodyField.setSelectionRange(saved.start,saved.end);main.scrollTop=saved.page;
+ updateKeyboard();
+}
+function closeMore(){
+ sheetDrag=null;pendingSheetDismiss=null;
+ moreSheet.hidden=true;
+ applySheetTransform(moreSheet,moreScale,0);
+}
+function bindSheetGrabber(el,getScale,onDismiss){
+ const grabber=el.querySelector('.grabber');
+ grabber.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType==='mouse')return;
+  e.preventDefault();e.stopPropagation();
+  pendingSheetDismiss=null;
+  sheetDrag={id:e.pointerId,el,getScale,onDismiss,startY:e.clientY,dy:0};
+  try{grabber.setPointerCapture(e.pointerId);}catch(_){}
+ });
+}
+bindSheetGrabber(sheet,()=>sheetScale,closeFormat);
+bindSheetGrabber(moreSheet,()=>moreScale,closeMore);
+document.addEventListener('pointermove',e=>{
+ if(!sheetDrag||e.pointerId!==sheetDrag.id)return;
+ sheetDrag.dy=Math.max(0,e.clientY-sheetDrag.startY);
+ applySheetTransform(sheetDrag.el,sheetDrag.getScale(),sheetDrag.dy);
+});
+document.addEventListener('touchmove',e=>{if(sheetDrag)e.preventDefault();},{passive:false});
+function endSheetDrag(e,commit){
+ if(!sheetDrag||e.pointerId!==sheetDrag.id)return;
+ const drag=sheetDrag;sheetDrag=null;
+ if(commit&&drag.dy>=36){
+  // On touch, defer dismissal to touchend so iOS Safari honors focus() to reopen the keyboard.
+  if(e.pointerType==='touch'){
+   pendingSheetDismiss=drag.onDismiss;
+   setTimeout(()=>{if(pendingSheetDismiss===drag.onDismiss){pendingSheetDismiss=null;drag.onDismiss();}},80);
+   return;
+  }
+  drag.onDismiss();return;
+ }
+ pendingSheetDismiss=null;
+ applySheetTransform(drag.el,drag.getScale(),0);
+}
+document.addEventListener('pointerup',e=>endSheetDrag(e,true));
+document.addEventListener('pointercancel',e=>endSheetDrag(e,false));
+document.addEventListener('touchend',()=>{
+ if(!pendingSheetDismiss)return;
+ const fn=pendingSheetDismiss;pendingSheetDismiss=null;
+ fn();
+});
+document.addEventListener('touchcancel',()=>{pendingSheetDismiss=null;});
+typeButtons.forEach(b=>b.addEventListener('click',()=>{setType(bodyField.closest('.block'),b.dataset.type);sync();fitAll();showType();}));
+sheet.querySelector('.more').addEventListener('click',()=>{applySheetTransform(moreSheet,moreScale,0);moreSheet.hidden=false;});
+document.getElementById('format').addEventListener('click',openFormat);
+backdrop.addEventListener('click',closeFormat);
+window.addEventListener('resize',fitSheet);
+
+// Block handle: tap selects the block; drag reorders with a pink line.
+// Tapping and holding any block never opens the keyboard: it selects if released without dragging, or reorders if dragged.
+// Only a quick tap opens the keyboard. In selection mode, all blocks can be toggled; unselecting the last or tapping empty space outside exits.
+const handle=document.getElementById('handle'),dropLine=document.getElementById('dropLine'),selectBar=document.getElementById('selectBar');
+let dragState=null,blockHold=null,suppressHoldClick=false,lastTap=null;
+const HOLD_MS=380;
+function updateSelectBar(){
+ const multi=blocks.querySelectorAll('.block.current').length>1;
+ selectBar.querySelectorAll('.single-only').forEach(b=>b.hidden=multi);
+ selectBar.querySelectorAll('.multi-only').forEach(b=>b.hidden=!multi);
+}
+function openSelect(target){
+ keepToolbarUntil=0;closeCommands();closeLineMenu();closeAddMenu(false);
+ const block=target||(isBody(bodyField)?bodyField.closest('.block'):null)||blocks.firstElementChild;
+ if(!block)return;
+ const field=block.querySelector('.text')||bodyField;
+ bodyField=field;
+ blocks.querySelectorAll('.block.current').forEach(b=>b.classList.remove('current'));
+ document.body.classList.add('selecting');block.classList.add('current');
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ updateSelectBar();
+ selectBar.hidden=false;fitAll();layoutSectionCards();fitSheet();
+ updateKeyboard();
+ block.scrollIntoView({block:'nearest'});
+ const barTop=selectBar.getBoundingClientRect().top,br=block.getBoundingClientRect();
+ if(barTop&&br.bottom>barTop-12)main.scrollTop+=br.bottom-(barTop-12);
+}
+document.getElementById('more').addEventListener('click',()=>{
+ keepToolbarUntil=0;
+ if(document.body.classList.contains('selecting')){closeSelect();return;}
+ const focused=isBody(document.activeElement)?document.activeElement.closest('.block'):null;
+ openSelect(focused||(isBody(bodyField)?bodyField.closest('.block'):null)||blocks.firstElementChild);
+});
+function closeSelect(){
+ selectBar.hidden=true;document.body.classList.remove('selecting');
+ blocks.querySelectorAll('.block.current').forEach(b=>b.classList.remove('current'));
+ fitAll();layoutSectionCards();
+ updateKeyboard();
+}
+function toggleSelectBlock(block){
+ block.classList.toggle('current');
+ if(blocks.querySelectorAll('.block.current').length===0){closeSelect();return;}
+ updateSelectBar();
+}
+function startDragVisuals(state,showLine){
+ state.dragging=true;closeCommands();
+ document.body.classList.add('dragging-block');state.block.classList.add('dragging');
+ dropLine.hidden=!showLine;
+ if(state.fromHold){
+  const f=state.block.querySelector('.text');
+  if(f&&document.activeElement===f)f.setSelectionRange(state.caret,state.caret);
+  window.getSelection()?.removeAllRanges();
+ }
+}
+function updateDropLine(y){
+ const list=[...blocks.children];
+ const editorTop=editor.getBoundingClientRect().top;
+ const before=list.find(b=>y<editorTop+b.offsetTop+b.offsetHeight/2)||null;
+ dragState.before=before;
+ let top;
+ if(before){
+  const prev=before.previousElementSibling;
+  top=prev?(prev.offsetTop+prev.offsetHeight+before.offsetTop)/2-1:before.offsetTop-11;
+ }else{
+  const last=list[list.length-1];
+  top=last.offsetTop+last.offsetHeight+12;
+ }
+ dropLine.style.top=top+'px';
+}
+function clearBlockHold(){
+ if(!blockHold)return;
+ clearTimeout(blockHold.timer);
+ blockHold=null;
+}
+handle.addEventListener('pointerdown',e=>{
+ if(!isBody(bodyField))return;
+ e.preventDefault();e.stopPropagation();
+ handleWasDown=true;
+ lastTap=null;
+ const block=bodyField.closest('.block');
+ dragState={id:e.pointerId,startY:e.clientY,block,dragging:false,moved:false,before:null,fromHold:false};
+ try{handle.setPointerCapture(e.pointerId);}catch(_){}
+});
+blocks.addEventListener('pointerdown',e=>{
+ if(e.button!==0&&e.pointerType==='mouse')return;
+ if(document.body.classList.contains('selecting')||document.body.classList.contains('formatting'))return;
+ if(e.target.closest('#handle')||e.target.closest('.select-dot'))return;
+ const block=e.target.closest('.block');
+ if(!block)return;
+ clearBlockHold();
+ const f=block.querySelector('.text');
+ const wasFocused=!!f&&document.activeElement===f;
+ const isPageThumb=block.dataset.type==='page'&&!!e.target.closest('.thumb');
+ const openPageOnTap=(block.dataset.type==='page'&&(!editing||isPageThumb))||(block.classList.contains('has-subpage')&&!editing);
+ const hold={id:e.pointerId,startX:e.clientX,startY:e.clientY,block,field:f,wasFocused,openPageOnTap,moved:false,caret:f?f.selectionStart:0,timer:0};
+ lastTap=hold;
+ hold.timer=setTimeout(()=>{
+  if(blockHold!==hold)return;
+  blockHold=null;
+  lastTap=null;
+  handleWasDown=true;
+  suppressHoldClick=true;
+  dragState={id:hold.id,startY:hold.startY,block:hold.block,dragging:true,moved:false,before:null,fromHold:true,caret:hold.caret};
+  startDragVisuals(dragState,false);
+ },HOLD_MS);
+ blockHold=hold;
+});
+blocks.addEventListener('mousedown',e=>{
+ if(lastTap&&!lastTap.moved&&(lastTap.openPageOnTap||(!lastTap.wasFocused&&e.target.closest('.text'))))e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+ if(lastTap&&e.pointerId===lastTap.id&&(Math.abs(e.clientX-lastTap.startX)>12||Math.abs(e.clientY-lastTap.startY)>12))lastTap.moved=true;
+ if(blockHold&&e.pointerId===blockHold.id){
+  if(Math.abs(e.clientX-blockHold.startX)>8||Math.abs(e.clientY-blockHold.startY)>8)clearBlockHold();
+ }
+ if(!dragState||e.pointerId!==dragState.id)return;
+ const dy=e.clientY-dragState.startY;
+ if(!dragState.dragging&&Math.abs(dy)>6){dragState.moved=true;startDragVisuals(dragState,true);}
+ if(dragState.dragging){
+  if(!dragState.moved&&Math.abs(dy)>6){dragState.moved=true;dropLine.hidden=false;}
+  if(dragState.moved){
+   dragState.block.style.transform='translateY('+dy+'px) scale(1.015)';
+   if(!dragState.fromHold)handle.style.transform='translateY('+dy+'px)';
+   updateDropLine(e.clientY);
+  }
+  if(dragState.fromHold){
+   const f=dragState.block.querySelector('.text');
+   if(f&&document.activeElement===f&&f.selectionStart!==f.selectionEnd)f.setSelectionRange(dragState.caret,dragState.caret);
+  }
+ }
+});
+document.addEventListener('selectstart',e=>{
+ const target=e.target instanceof Element?e.target:null;
+ if((blockHold||(dragState&&dragState.dragging))&&(!target||target.closest('#blocks')))e.preventDefault();
+});
+document.addEventListener('selectionchange',()=>{
+ if(!dragState||!dragState.dragging)return;
+ const f=dragState.block.querySelector('.text');
+ if(f&&document.activeElement===f&&f.selectionStart!==f.selectionEnd)f.setSelectionRange(dragState.caret,dragState.caret);
+ window.getSelection()?.removeAllRanges();
+});
+document.addEventListener('touchmove',e=>{if(dragState&&dragState.dragging)e.preventDefault();},{passive:false});
+blocks.addEventListener('contextmenu',e=>{if(blockHold||(dragState&&dragState.dragging)||e.target.closest('.block'))e.preventDefault();});
+function endBlockDrag(e,commit){
+ if(blockHold&&e.pointerId===blockHold.id)clearBlockHold();
+ if(!commit&&lastTap&&e.pointerId===lastTap.id)lastTap=null;
+ if(!dragState||e.pointerId!==dragState.id)return;
+ const state=dragState;dragState=null;
+ try{handle.releasePointerCapture(e.pointerId);}catch(_){}
+ state.block.style.transform='';
+ handle.style.transform='';
+ if(state.dragging){
+  dropLine.hidden=true;
+  document.body.classList.remove('dragging-block');state.block.classList.remove('dragging');
+  if(commit){
+   if(state.fromHold&&!state.moved){
+    openSelect(state.block);
+   }else{
+    const hadFocus=document.activeElement===bodyField;
+    const sStart=bodyField.selectionStart,sEnd=bodyField.selectionEnd;
+    if(state.before===null)blocks.appendChild(state.block);
+    else if(state.before!==state.block&&state.before!==state.block.nextElementSibling)blocks.insertBefore(state.block,state.before);
+    if(hadFocus){bodyField.focus({preventScroll:true});bodyField.setSelectionRange(sStart,sEnd);}
+    sync();if(isBody(document.activeElement))placeHandle(document.activeElement);
+   }
+  }
+ }else if(commit&&!state.fromHold){
+  openSelect(state.block);
+ }
+ setTimeout(()=>{handleWasDown=false;suppressHoldClick=false;},0);
+}
+document.addEventListener('pointerup',e=>endBlockDrag(e,true));
+document.addEventListener('pointercancel',e=>endBlockDrag(e,false));
+blocks.addEventListener('touchend',e=>{
+ if(!lastTap||lastTap.moved||suppressHoldClick||dragState)return;
+ if(document.body.classList.contains('selecting')||document.body.classList.contains('formatting'))return;
+ if(!lastTap.openPageOnTap)return;
+ const block=e.target.closest('.block');
+ if(block&&block===lastTap.block){
+  const p=lastTap.block;lastTap=null;
+  e.preventDefault();e.stopPropagation();
+  openSubpage(p);
+ }
+});
+blocks.addEventListener('click',e=>{
+ if(suppressHoldClick){e.preventDefault();e.stopPropagation();return;}
+ if(document.body.classList.contains('selecting')){
+  const block=e.target.closest('.block');
+  if(block){e.preventDefault();e.stopPropagation();toggleSelectBlock(block);}
+  return;
+ }
+ if(lastTap){
+  const tap=lastTap;lastTap=null;
+  const block=e.target.closest('.block');
+  if(!tap.moved&&block&&block===tap.block){
+   if(tap.openPageOnTap){e.preventDefault();e.stopPropagation();openSubpage(tap.block);return;}
+   if(!tap.wasFocused&&block.querySelector('.text')===tap.field){focusAt(tap.field,tap.field.value.length);updateKeyboard();}
+  }
+ }
+},true);
+		</script>
+	</body>
+</html>
